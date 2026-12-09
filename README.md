@@ -17,7 +17,7 @@ moovio_xsd2go convert ${xsdFile} ${goModule} ${outputDir} [options]
 |----------|---------|
 | `xsdFile` | Path to the XSD file. |
 | `goModule` | Go module path of the project that holds the generated code, for example `github.com/acme/app`. |
-| `outputDir` | Folder for the generated code. Use a path inside the module, relative to the module root, for example `gen`. The tool uses `goModule/outputDir` as the import path of the generated packages. |
+| `outputDir` | Folder for the generated code. Use a path inside the module, relative to the module root, for example `gen`. The import path of a generated package is `goModule/outputDir/PACKAGE`. |
 
 The options are:
 
@@ -55,7 +55,7 @@ The tool writes one Go package for each XSD schema that has elements or types. A
 ${outputDir}/${package}/${output-file}
 ```
 
-With the default options, the tool writes `gen/pacs008/models.go`.
+With the namespace override in the example above, the tool writes `gen/pacs008/models.go`. Without the override, it writes `gen/pacs_008_001_08/models.go`.
 
 ### Custom templates
 
