@@ -68,9 +68,9 @@ func TestDocumentRoundTrip(t *testing.T) {
 }
 
 func TestInvalidValues(t *testing.T) {
-	for _, v := range []string{"", "2023-02-30", "2023-13-01", "2023-00-10", "2023-1-1", "23-01-01", "12023-01-01", "2023-01-01T10:00:00", "2023-01-01+14:30", "2023-01-01+15:00", "2023-01-01+05:60", "2023-01-01 ", "01/02/2023", "2023-01-01z"} {
+	for _, v := range []string{"", "2023-02-30", "2023-13-01", "2023-00-10", "2023-1-1", "23-01-01", "12023-01-01", "2023-01-01T10:00:00", "2023-01-01+14:30", "2023-01-01+15:00", "2023-01-01+05:60", "2023-01-01 +05:00", "01/02/2023", "2023-01-01z", "2023-01-01\u00a0"} {
 		var d XsdDate
-		if err := d.UnmarshalText([]byte(strings.TrimSpace(v))); err == nil && strings.TrimSpace(v) == v {
+		if err := d.UnmarshalText([]byte(v)); err == nil {
 			t.Errorf("XsdDate accepted %q", v)
 		}
 		if _, err := XsdDate(v).MarshalText(); err == nil {
@@ -108,8 +108,20 @@ func TestEmptyAndUnsetValuesAreErrors(t *testing.T) {
 
 func TestWhiteSpaceIsRemoved(t *testing.T) {
 	var d XsdDate
-	if err := d.UnmarshalText([]byte(" \n2023-01-31Z\t")); err != nil || d != "2023-01-31Z" {
+	if err := d.UnmarshalText([]byte(" \r\n2023-01-31Z\t")); err != nil || d != "2023-01-31Z" {
 		t.Fatalf("got %q, %v", d, err)
+	}
+}
+
+func TestLongFraction(t *testing.T) {
+	// A fraction can have any number of digits. Time keeps the first nine.
+	v := XsdDateTime("2023-01-31T10:51:23.1234567891234Z")
+	if _, err := v.MarshalText(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := v.Time()
+	if err != nil || got.Nanosecond() != 123456789 {
+		t.Errorf("got %v, %v", got, err)
 	}
 }
 
@@ -191,7 +203,7 @@ func TestConstructors(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 
-	// A value from a constructor is always valid
+	// A value from a constructor is valid when the year is from 0000 to 9999 and the offset has no seconds
 	for _, v := range []XsdDateTime{NewXsdDateTime(when), NewXsdDateTime(utc)} {
 		if _, err := v.MarshalText(); err != nil {
 			t.Errorf("%q: %v", v, err)

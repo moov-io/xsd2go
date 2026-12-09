@@ -82,10 +82,19 @@ The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `
 
 Each type is a `string` that keeps the exact text of the value, including the fraction of a second and the time zone. The generated code does not choose a time zone. The types have these functions:
 
-* `MarshalText` and `UnmarshalText` check the value against the XSD format, so `encoding/xml` reads and writes the exact text. An empty value, a value with the wrong format and a value that is not a real date or time (for example `2023-02-30`) are errors. This includes a field that was not set, unless it is a pointer or has `omitempty`.
+* `MarshalText` and `UnmarshalText` check the value against the XSD format, so `encoding/xml` reads and writes the exact text. An empty value, a value with the wrong format and a value that is not a real date or time (for example `2023-02-30`) are errors. This includes a field that was not set, unless the field is a pointer or an attribute with `use="optional"`.
 * `Time()` returns a `time.Time`. A value with no time zone is read as UTC. `TimeIn(loc)` reads a value with no time zone in `loc`. A time zone in the value is always used. The date part of the `time.Time` for an `XsdTime` is `0000-01-01`.
 * `NewXsdDate(t)`, `NewXsdDateTime(t)` and `NewXsdTime(t)` write a `time.Time` with the UTC offset of its location. `NewXsdDate` writes no time zone.
 
 The year must have four digits, and the time `24:00:00` is the end of the day. A facet in the XSD (for example a `pattern` that allows only `Z` as the time zone) is not checked.
 
 Use a custom template if you need other types, for example to use `time.Time` in a fixed time zone.
+
+#### Custom templates
+
+A custom template that uses `.GoImportsNeeded` or `.GoTypeName` gets the new types. `.GoImportsNeeded` now returns `fmt`, `regexp`, `strings` and `time` when the package uses the date and time types, and `.GoTypeName` returns `XsdDate`, `XsdDateTime` or `XsdTime` for them. Do one of these:
+
+* Copy the `{{ if .UsesTimeTypes }}` block from `pkg/template/types.tmpl` into the template, so that the types exist.
+* Do not use `.GoImportsNeeded`, and map the type names to your own types. Do not add an import of `time` to the same file twice.
+
+Before this change, the generated code used `time.Time` and did not import `time`, so a template or a script that added the import must be changed.

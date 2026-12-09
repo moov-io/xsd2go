@@ -80,6 +80,10 @@ func (e *Element) GoTypeName() string {
 }
 
 func (e *Element) GoForeignModule() string {
+	// Each package writes its own XsdDate, XsdDateTime and XsdTime types. A field never names the type of another package.
+	if isTimeGoType(e.GoTypeName()) {
+		return ""
+	}
 	if e.isPlainString() && e.refElm == nil && e.typ == nil {
 		return ""
 	}

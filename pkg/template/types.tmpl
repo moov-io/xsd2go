@@ -106,10 +106,10 @@ func (d XsdDate) MarshalText() ([]byte, error) {
 	return []byte(d), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler. It removes the white space around the value and
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:date.
 func (d *XsdDate) UnmarshalText(text []byte) error {
-	v := XsdDate(strings.TrimSpace(string(text)))
+	v := XsdDate(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
@@ -133,10 +133,10 @@ func (d XsdDateTime) MarshalText() ([]byte, error) {
 	return []byte(d), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler. It removes the white space around the value and
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:dateTime.
 func (d *XsdDateTime) UnmarshalText(text []byte) error {
-	v := XsdDateTime(strings.TrimSpace(string(text)))
+	v := XsdDateTime(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
@@ -160,10 +160,10 @@ func (d XsdTime) MarshalText() ([]byte, error) {
 	return []byte(d), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler. It removes the white space around the value and
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:time.
 func (d *XsdTime) UnmarshalText(text []byte) error {
-	v := XsdTime(strings.TrimSpace(string(text)))
+	v := XsdTime(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
