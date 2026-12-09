@@ -162,6 +162,43 @@ func (sch *Schema) encodingXmlImportNeeded() bool {
 	return len(sch.Elements) != 0 || len(sch.ComplexTypes) != 0
 }
 
+// timeImportNeeded reports if the generated code uses the time package.
+// Fields and simple types that map to xs:date, xs:dateTime or xs:time use time.Time.
+func (sch *Schema) timeImportNeeded() bool {
+	const timeType = "time.Time"
+
+	for _, el := range sch.ExportableElements() {
+		if el.GoTypeName() == timeType || usesTimeType(el.Attributes(), el.Elements()) {
+			return true
+		}
+	}
+	for _, ct := range sch.ExportableComplexTypes() {
+		if usesTimeType(ct.Attributes(), ct.Elements()) {
+			return true
+		}
+	}
+	for _, st := range sch.ExportableSimpleTypes() {
+		if st.GoTypeName() == timeType {
+			return true
+		}
+	}
+	return false
+}
+
+func usesTimeType(attributes []Attribute, elements []Element) bool {
+	for _, attr := range attributes {
+		if attr.GoType() == "time.Time" {
+			return true
+		}
+	}
+	for _, el := range elements {
+		if el.GoTypeName() == "time.Time" {
+			return true
+		}
+	}
+	return false
+}
+
 func (sch *Schema) ExportableElements() []Element {
 	return append(sch.Elements, sch.inlinedElements...)
 }
@@ -253,6 +290,9 @@ func (sch *Schema) GoImportsNeeded() []string {
 	imports := []string{}
 	if sch.encodingXmlImportNeeded() {
 		imports = append(imports, "encoding/xml")
+	}
+	if sch.timeImportNeeded() {
+		imports = append(imports, "time")
 	}
 	for _, importedMod := range sch.importedModules {
 		imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, importedMod.GoPackageName()))

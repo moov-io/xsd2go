@@ -26,7 +26,7 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 
 	packageName := schema.GoPackageName()
 	dir := filepath.Join(outputDir, packageName)
-	err = os.MkdirAll(dir, os.FileMode(0722))
+	err = os.MkdirAll(dir, os.FileMode(0755))
 	if err != nil {
 		return err
 	}

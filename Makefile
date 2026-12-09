@@ -1,4 +1,4 @@
-GO=GO111MODULE=on go
+GO=go
 GOBUILD=$(GO) build
 
 # Get the currently used golang install path (in GOPATH/bin, unless GOBIN is set)
@@ -12,6 +12,11 @@ all: vendor build check test
 
 build:
 	$(GOBUILD) ./cli/moovio_xsd2go
+
+# Install the command into GOBIN. The Create Release workflow runs this target.
+.PHONY: install
+install:
+	$(GO) install ./cli/moovio_xsd2go
 
 .PHONY: pkger vendor
 pkger:
