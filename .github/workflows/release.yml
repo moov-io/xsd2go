@@ -35,6 +35,9 @@ jobs:
     - name: Check
       run: make check
 
+    - name: Test
+      run: make test
+
   create_release:
     permissions:
       contents: write

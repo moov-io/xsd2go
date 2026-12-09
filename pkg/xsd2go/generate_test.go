@@ -3,6 +3,7 @@ package xsd2go
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -19,6 +20,9 @@ func TestOutputFileName(t *testing.T) {
 		{"/abs/path/extra.tgo", "extra.go"},
 		{"templates/helpers.go.tmpl", "helpers.go"},
 		{"templates/helpers.go.tmpl.bak", "custom.go"},
+	}
+	if runtime.GOOS == "windows" {
+		tests = append(tests, struct{ template, expected string }{`templates\extra.tgo`, "extra.go"})
 	}
 	for _, tc := range tests {
 		require.Equal(t, tc.expected, outputFileName(tc.template, "custom.go"), tc.template)
