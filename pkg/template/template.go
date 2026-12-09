@@ -26,17 +26,15 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 
 	packageName := schema.GoPackageName()
 	dir := filepath.Join(outputDir, packageName)
-	err = os.MkdirAll(dir, os.FileMode(0722))
+	err = os.MkdirAll(dir, os.FileMode(0755))
 	if err != nil {
 		return err
 	}
 	goFile := filepath.Clean(filepath.Join(dir, outputFile))
 	fmt.Printf("\tGenerating '%s'\n", goFile)
-	f, err := os.Create(goFile)
-	if err != nil {
-		return fmt.Errorf("Could not create '%s': %v", goFile, err)
-	}
 
+	// Build and format the file in memory first. A failed template does not leave an empty file,
+	// and the file is closed when WriteFile returns.
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, schema); err != nil {
 		return fmt.Errorf("Could not execute template: %v", err)
@@ -47,9 +45,8 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 		return fmt.Errorf("Could not gofmt output file\nError was: '%v'\nFile was:\n%s\n", err, buf.String())
 	}
 
-	_, err = f.Write(p)
-	if err != nil {
-		return err
+	if err := os.WriteFile(goFile, p, 0o644); err != nil {
+		return fmt.Errorf("Could not write '%s': %w", goFile, err)
 	}
 
 	return nil
