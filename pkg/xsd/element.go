@@ -88,8 +88,14 @@ func (e *Element) GoTypeName() string {
 
 func (e *Element) GoForeignModule() string {
 	// Each package writes its own XsdDate, XsdDateTime and XsdTime types. A field never names the type of another package.
-	if elementBuiltinTimeGoType(e) != "" {
-		return ""
+	// The prefix is removed only when the field uses the generated date or time type of this package.
+	// A field of a simple type from another schema (for example b.ISODate) keeps the prefix of that package.
+	if sch := e.schema; sch != nil {
+		n := sch.TimeTypeNames()
+		switch e.GoTypeName() {
+		case n.Date, n.DateTime, n.Time:
+			return ""
+		}
 	}
 	if e.isPlainString() && e.refElm == nil && e.typ == nil {
 		return ""

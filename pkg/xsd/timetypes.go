@@ -61,6 +61,9 @@ func (sch *Schema) declaredGoNames() map[string]bool {
 // The default names are used, unless the schema declares a type or an element with one of these Go names.
 // Then all names get the same number suffix, for example XsdDate2.
 func (sch *Schema) TimeTypeNames() timeTypeNames {
+	if sch.timeTypeNames != nil {
+		return *sch.timeTypeNames
+	}
 	declared := sch.declaredGoNames()
 	names := defaultTimeTypeNames
 	for suffix := 2; ; suffix++ {
@@ -71,6 +74,8 @@ func (sch *Schema) TimeTypeNames() timeTypeNames {
 			}
 		}
 		if !collision {
+			cached := names
+			sch.timeTypeNames = &cached
 			return names
 		}
 		s := strconv.Itoa(suffix)

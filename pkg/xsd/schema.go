@@ -24,6 +24,7 @@ type Schema struct {
 	ComplexTypes          []ComplexType      `xml:"complexType"`
 	SimpleTypes           []SimpleType       `xml:"simpleType"`
 	importedModules       map[string]*Schema `xml:"-"`
+	timeTypeNames         *timeTypeNames     `xml:"-"`
 	ModulesPath           string             `xml:"-"`
 	filePath              string             `xml:"-"`
 	inlinedElements       []Element          `xml:"-"`

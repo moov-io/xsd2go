@@ -79,6 +79,20 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 	</xsd:sequence></xsd:complexType>
 </xsd:schema>
 `},
+		"element of a simple type of xs:date in another schema": {
+			"b.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:b" elementFormDefault="qualified">
+	<xsd:simpleType name="ISODate"><xsd:restriction base="xsd:date" /></xsd:simpleType>
+</xsd:schema>
+`,
+			"schema.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:example:b" targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:example:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="Doc"><xsd:sequence>
+		<xsd:element name="Dt" type="b:ISODate" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`},
 	}
 
 	for name, files := range cases {
@@ -89,7 +103,9 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 			}
 			dir := t.TempDir()
 			require.NoError(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/probe\n\ngo 1.21\n"), 0o600))
-			require.NoError(t, xsd2go.Convert(filepath.Join(src, "schema.xsd"), "example.com/probe", dir, nil, nil, ""))
+			// The output folder is relative, because it becomes part of the import path of the generated packages.
+			t.Chdir(dir)
+			require.NoError(t, xsd2go.Convert(filepath.Join(src, "schema.xsd"), "example.com/probe", "gen", nil, nil, ""))
 
 			for _, args := range [][]string{{"vet", "./..."}, {"build", "./..."}} {
 				cmd := exec.Command("go", args...)
