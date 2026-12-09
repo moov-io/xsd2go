@@ -49,6 +49,14 @@ func TestGoImportsNeeded_Time(t *testing.T) {
 			expected: []string{"encoding/xml"},
 		},
 		{
+			name: "element that refers to a top-level element of xs:date",
+			body: `<xsd:element name="Dt" type="xsd:date" />
+			<xsd:complexType name="Doc"><xsd:sequence>
+				<xsd:element ref="t:Dt" />
+			</xsd:sequence></xsd:complexType>`,
+			expected: []string{"encoding/xml", "time"},
+		},
+		{
 			name: "element of xs:date",
 			body: `<xsd:complexType name="Doc"><xsd:sequence>
 				<xsd:element name="Dt" type="xsd:date" />
