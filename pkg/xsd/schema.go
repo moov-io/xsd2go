@@ -164,11 +164,12 @@ func (sch *Schema) encodingXmlImportNeeded() bool {
 
 // timeImportNeeded reports if the generated code uses the time package.
 // Fields and simple types that map to xs:date, xs:dateTime or xs:time use time.Time.
+//
+// A top-level element is a struct with its attributes and child elements as fields,
+// so only those fields count. The type of the element itself does not use time.Time.
 func (sch *Schema) timeImportNeeded() bool {
-	const timeType = "time.Time"
-
 	for _, el := range sch.ExportableElements() {
-		if el.GoTypeName() == timeType || usesTimeType(el.Attributes(), el.Elements()) {
+		if usesTimeType(el.Attributes(), el.Elements()) {
 			return true
 		}
 	}
@@ -178,21 +179,24 @@ func (sch *Schema) timeImportNeeded() bool {
 		}
 	}
 	for _, st := range sch.ExportableSimpleTypes() {
-		if st.GoTypeName() == timeType {
+		if st.GoTypeName() == timeGoType {
 			return true
 		}
 	}
 	return false
 }
 
+// timeGoType is the Go type for xs:date, xs:dateTime and xs:time.
+const timeGoType = "time.Time"
+
 func usesTimeType(attributes []Attribute, elements []Element) bool {
 	for _, attr := range attributes {
-		if attr.GoType() == "time.Time" {
+		if attr.GoType() == timeGoType {
 			return true
 		}
 	}
 	for _, el := range elements {
-		if el.GoTypeName() == "time.Time" {
+		if el.GoTypeName() == timeGoType {
 			return true
 		}
 	}

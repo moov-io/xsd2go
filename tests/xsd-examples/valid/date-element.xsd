@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Top-level elements of date types only. The generated code must not import "time". -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+		xmlns:date-element="urn:example:xsd2go:date-element.001"
+		targetNamespace="urn:example:xsd2go:date-element.001"
+		elementFormDefault="qualified">
+	<xsd:element name="IntrBkSttlmDt" type="xsd:date" />
+	<xsd:element name="CreDtTm" type="xsd:dateTime" />
+</xsd:schema>
