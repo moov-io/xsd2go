@@ -9,12 +9,12 @@ import (
 )
 
 var (
-	_ encoding.TextMarshaler   = XsdDate("")
-	_ encoding.TextUnmarshaler = (*XsdDate)(nil)
-	_ encoding.TextMarshaler   = XsdDateTime("")
-	_ encoding.TextUnmarshaler = (*XsdDateTime)(nil)
-	_ encoding.TextMarshaler   = XsdTime("")
-	_ encoding.TextUnmarshaler = (*XsdTime)(nil)
+	_ encoding.TextMarshaler   = xsdDate("")
+	_ encoding.TextUnmarshaler = (*xsdDate)(nil)
+	_ encoding.TextMarshaler   = xsdDateTime("")
+	_ encoding.TextUnmarshaler = (*xsdDateTime)(nil)
+	_ encoding.TextMarshaler   = xsdTime("")
+	_ encoding.TextUnmarshaler = (*xsdTime)(nil)
 )
 
 func document(date, dateTime, clock, accepted, issued string) string {
@@ -69,30 +69,30 @@ func TestDocumentRoundTrip(t *testing.T) {
 
 func TestInvalidValues(t *testing.T) {
 	for _, v := range []string{"", "2023-02-30", "2023-13-01", "2023-00-10", "2023-1-1", "23-01-01", "12023-01-01", "2023-01-01T10:00:00", "2023-01-01+14:30", "2023-01-01+15:00", "2023-01-01+05:60", "2023-01-01 +05:00", "01/02/2023", "2023-01-01z", "2023-01-01\u00a0"} {
-		var d XsdDate
+		var d xsdDate
 		if err := d.UnmarshalText([]byte(v)); err == nil {
-			t.Errorf("XsdDate accepted %q", v)
+			t.Errorf("xsdDate accepted %q", v)
 		}
-		if _, err := XsdDate(v).MarshalText(); err == nil {
-			t.Errorf("XsdDate wrote %q", v)
+		if _, err := xsdDate(v).MarshalText(); err == nil {
+			t.Errorf("xsdDate wrote %q", v)
 		}
 	}
 	for _, v := range []string{"", "2023-01-01", "2023-01-01T10:00", "2023-01-01T25:00:00", "2023-01-01T10:60:00", "2023-01-01T10:00:60", "2023-02-30T10:00:00", "2023-01-01T24:00:01", "2023-01-01T24:00:00.5", "2023-01-01T24:30:00", "2023-01-01 10:00:00", "2023-01-01T10:00:00.", "2023-01-01T10:00:00+14:01"} {
-		var d XsdDateTime
+		var d xsdDateTime
 		if err := d.UnmarshalText([]byte(v)); err == nil {
-			t.Errorf("XsdDateTime accepted %q", v)
+			t.Errorf("xsdDateTime accepted %q", v)
 		}
-		if _, err := XsdDateTime(v).MarshalText(); err == nil {
-			t.Errorf("XsdDateTime wrote %q", v)
+		if _, err := xsdDateTime(v).MarshalText(); err == nil {
+			t.Errorf("xsdDateTime wrote %q", v)
 		}
 	}
 	for _, v := range []string{"", "10:51", "25:00:00", "10:60:00", "10:00:60", "24:00:01", "24:00:00.5", "10:00:00.", "10:00:00Z+01:00", "T10:00:00"} {
-		var d XsdTime
+		var d xsdTime
 		if err := d.UnmarshalText([]byte(v)); err == nil {
-			t.Errorf("XsdTime accepted %q", v)
+			t.Errorf("xsdTime accepted %q", v)
 		}
-		if _, err := XsdTime(v).MarshalText(); err == nil {
-			t.Errorf("XsdTime wrote %q", v)
+		if _, err := xsdTime(v).MarshalText(); err == nil {
+			t.Errorf("xsdTime wrote %q", v)
 		}
 	}
 }
@@ -107,7 +107,7 @@ func TestEmptyAndUnsetValuesAreErrors(t *testing.T) {
 }
 
 func TestWhiteSpaceIsRemoved(t *testing.T) {
-	var d XsdDate
+	var d xsdDate
 	if err := d.UnmarshalText([]byte(" \r\n2023-01-31Z\t")); err != nil || d != "2023-01-31Z" {
 		t.Fatalf("got %q, %v", d, err)
 	}
@@ -115,7 +115,7 @@ func TestWhiteSpaceIsRemoved(t *testing.T) {
 
 func TestLongFraction(t *testing.T) {
 	// A fraction can have any number of digits. Time keeps the first nine.
-	v := XsdDateTime("2023-01-31T10:51:23.1234567891234Z")
+	v := xsdDateTime("2023-01-31T10:51:23.1234567891234Z")
 	if _, err := v.MarshalText(); err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestLongFraction(t *testing.T) {
 }
 
 func TestTime(t *testing.T) {
-	got, err := XsdDateTime("2023-01-31T10:51:23.5-05:00").Time()
+	got, err := xsdDateTime("2023-01-31T10:51:23.5-05:00").Time()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,45 +138,45 @@ func TestTime(t *testing.T) {
 	}
 
 	// Z is UTC
-	got, _ = XsdDateTime("2023-01-31T10:51:23Z").Time()
+	got, _ = xsdDateTime("2023-01-31T10:51:23Z").Time()
 	if got.Location() != time.UTC {
 		t.Errorf("Z is not UTC: %v", got.Location())
 	}
 
 	// No zone: UTC with Time, the given location with TimeIn, and a zone in the value wins
 	eastern := time.FixedZone("EST", -5*3600)
-	got, _ = XsdDateTime("2023-01-31T10:51:23").Time()
+	got, _ = xsdDateTime("2023-01-31T10:51:23").Time()
 	if !got.Equal(time.Date(2023, 1, 31, 10, 51, 23, 0, time.UTC)) {
 		t.Errorf("wrong instant: %v", got)
 	}
-	got, _ = XsdDateTime("2023-01-31T10:51:23").TimeIn(eastern)
+	got, _ = xsdDateTime("2023-01-31T10:51:23").TimeIn(eastern)
 	if !got.Equal(time.Date(2023, 1, 31, 10, 51, 23, 0, eastern)) {
 		t.Errorf("wrong instant: %v", got)
 	}
-	got, _ = XsdDateTime("2023-01-31T10:51:23Z").TimeIn(eastern)
+	got, _ = xsdDateTime("2023-01-31T10:51:23Z").TimeIn(eastern)
 	if !got.Equal(time.Date(2023, 1, 31, 10, 51, 23, 0, time.UTC)) {
 		t.Errorf("a zone in the value must win: %v", got)
 	}
 
 	// End of the day
-	got, err = XsdDateTime("2023-01-31T24:00:00Z").Time()
+	got, err = xsdDateTime("2023-01-31T24:00:00Z").Time()
 	if err != nil || !got.Equal(time.Date(2023, 2, 1, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("wrong end of day: %v, %v", got, err)
 	}
 
 	// Date and time of day
-	got, _ = XsdDate("2023-01-31").Time()
+	got, _ = xsdDate("2023-01-31").Time()
 	if !got.Equal(time.Date(2023, 1, 31, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("wrong date: %v", got)
 	}
-	got, _ = XsdTime("10:51:23.25+05:30").Time()
+	got, _ = xsdTime("10:51:23.25+05:30").Time()
 	if got.Hour() != 10 || got.Minute() != 51 || got.Second() != 23 || got.Nanosecond() != 250000000 || got.Year() != 0 {
 		t.Errorf("wrong time of day: %v", got)
 	}
 	if _, offset := got.Zone(); offset != 5*3600+30*60 {
 		t.Errorf("wrong offset: %d", offset)
 	}
-	got, err = XsdTime("24:00:00").Time()
+	got, err = xsdTime("24:00:00").Time()
 	if err != nil || got.Hour() != 0 {
 		t.Errorf("wrong end of day: %v, %v", got, err)
 	}
@@ -186,25 +186,25 @@ func TestConstructors(t *testing.T) {
 	eastern := time.FixedZone("EST", -5*3600)
 	when := time.Date(2023, 1, 31, 10, 51, 23, 120000000, eastern)
 
-	if got := NewXsdDate(when); got != "2023-01-31" {
+	if got := newXsdDate(when); got != "2023-01-31" {
 		t.Errorf("got %q", got)
 	}
-	if got := NewXsdDateTime(when); got != "2023-01-31T10:51:23.12-05:00" {
+	if got := newXsdDateTime(when); got != "2023-01-31T10:51:23.12-05:00" {
 		t.Errorf("got %q", got)
 	}
-	if got := NewXsdTime(when); got != "10:51:23.12-05:00" {
+	if got := newXsdTime(when); got != "10:51:23.12-05:00" {
 		t.Errorf("got %q", got)
 	}
 	utc := when.UTC()
-	if got := NewXsdDateTime(utc.Truncate(time.Second)); got != "2023-01-31T15:51:23Z" {
+	if got := newXsdDateTime(utc.Truncate(time.Second)); got != "2023-01-31T15:51:23Z" {
 		t.Errorf("got %q", got)
 	}
-	if got := NewXsdTime(utc.Truncate(time.Second)); got != "15:51:23Z" {
+	if got := newXsdTime(utc.Truncate(time.Second)); got != "15:51:23Z" {
 		t.Errorf("got %q", got)
 	}
 
 	// A value from a constructor is valid when the year is from 0000 to 9999 and the offset has no seconds
-	for _, v := range []XsdDateTime{NewXsdDateTime(when), NewXsdDateTime(utc)} {
+	for _, v := range []xsdDateTime{newXsdDateTime(when), newXsdDateTime(utc)} {
 		if _, err := v.MarshalText(); err != nil {
 			t.Errorf("%q: %v", v, err)
 		}

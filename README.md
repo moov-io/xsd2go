@@ -78,15 +78,15 @@ Each template needs its own output file name. If two templates have the same out
 
 ### Date and time types
 
-The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `XsdDate`, `XsdDateTime` and `XsdTime`. The template writes these types in each generated package that uses them. A simple type that restricts one of them is an alias, for example `type ISODate = XsdDate`.
+The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `xsdDate`, `xsdDateTime` and `xsdTime`. The template writes these types in each generated package that uses them. A simple type that restricts one of them is an alias, for example `type ISODate = xsdDate`.
 
-If the schema declares a type or a top-level element with the Go name `XsdDate`, `XsdDateTime` or `XsdTime` (or with the name of a helper of these types), the generated types get a number suffix, for example `XsdDate2`. This prevents two declarations with the same name.
+The generated types are not exported (`xsdDate`, `xsdDateTime`, `xsdTime`). The tool writes every Go name of a type or an element of the schema with an upper-case first letter. So a type or an element of the schema cannot have the same Go name as a generated date or time type, and the generated package always compiles. Code in another package cannot use the name of an unexported type. It can still use the methods of the type, for example `Time()`, on a value that it gets from a field.
 
 Each type is a `string` that keeps the exact text of the value, including the fraction of a second and the time zone. The generated code does not choose a time zone. The types have these functions:
 
 * `MarshalText` and `UnmarshalText` check the value against the XSD format, so `encoding/xml` reads and writes the exact text. An empty value, a value with the wrong format and a value that is not a real date or time (for example `2023-02-30`) are errors. This includes a field that was not set, unless the field is a pointer, a slice, or an attribute with `use="optional"`. An attribute with no `use` is optional in XSD, but the generated code writes it as a required attribute, so an attribute of a date or time type that was not set is also an error.
-* `Time()` returns a `time.Time`. A value with no time zone is read as UTC. `TimeIn(loc)` reads a value with no time zone in `loc`. A time zone in the value is always used. The date part of the `time.Time` for an `XsdTime` is `0000-01-01`.
-* `NewXsdDate(t)`, `NewXsdDateTime(t)` and `NewXsdTime(t)` write a `time.Time` with the UTC offset of its location. `NewXsdDate` writes no time zone.
+* `Time()` returns a `time.Time`. A value with no time zone is read as UTC. `TimeIn(loc)` reads a value with no time zone in `loc`. A time zone in the value is always used. The date part of the `time.Time` for an `xsdTime` is `0000-01-01`.
+* `newXsdDate(t)`, `newXsdDateTime(t)` and `newXsdTime(t)` write a `time.Time` with the UTC offset of its location. `newXsdDate` writes no time zone.
 
 The year must have four digits, and the time `24:00:00` is the end of the day. A facet in the XSD (for example a `pattern` that allows only `Z` as the time zone) is not checked.
 
@@ -94,9 +94,9 @@ Use a custom template if you need other types, for example to use `time.Time` in
 
 #### Custom templates
 
-A custom template gets the new types if it uses `.GoImportsNeeded`, `.GoTypeName` (elements) or `.GoType` (attributes). `.GoImportsNeeded` now returns `fmt`, `regexp`, `strings` and `time` when the package uses the date and time types. `.GoTypeName` and `.GoType` return `XsdDate`, `XsdDateTime` or `XsdTime` for them. For an element that refers to an `xs:date`, `xs:dateTime` or `xs:time` element in another package, `.GoForeignModule` now returns an empty string, so the field uses the type of its own package. Each package writes its own types. Do one of these:
+A custom template gets the new types if it uses `.GoImportsNeeded`, `.GoTypeName` (elements) or `.GoType` (attributes). `.GoImportsNeeded` now returns `fmt`, `regexp`, `strings` and `time` when the package uses the date and time types. `.GoTypeName` and `.GoType` return `xsdDate`, `xsdDateTime` or `xsdTime` for them. For an element that refers to an `xs:date`, `xs:dateTime` or `xs:time` element in another package, `.GoForeignModule` now returns an empty string, so the field uses the type of its own package. Each package writes its own types. Do one of these:
 
-* Copy the `{{ if .UsesTimeTypes }}` block from `pkg/template/types.tmpl` into the template, so that the types exist. Also write a simple type that restricts one of them as an alias: `type {{ .GoName }} {{ if .IsAlias }}= {{ end }}{{ .GoTypeName }}`. A defined type, such as `type ISODate XsdDate`, does not have the `MarshalText` and `UnmarshalText` methods, so the value is lost when the XML is read or written.
+* Copy the `{{ if .UsesTimeTypes }}` block from `pkg/template/types.tmpl` into the template, so that the types exist. Also write a simple type that restricts one of them as an alias: `type {{ .GoName }} {{ if .IsAlias }}= {{ end }}{{ .GoTypeName }}`. A defined type, such as `type ISODate xsdDate`, does not have the `MarshalText` and `UnmarshalText` methods, so the value is lost when the XML is read or written.
 * Map the date and time type names to your own types. If the template uses `.GoImportsNeeded`, the imports `fmt`, `regexp` and `strings` are then not used (and `time`, if your types do not use it), and the code does not compile unless you run `goimports`. Remove these imports, or do not use `.GoImportsNeeded`. Do not also write an import of `time` in the template.
 
 Before this change, the generated code used `time.Time` and did not import `time`, so a template or a script that added the import must be changed.

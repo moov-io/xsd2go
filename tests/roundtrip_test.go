@@ -109,6 +109,28 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 	</xsd:sequence></xsd:complexType>
 </xsd:schema>
 `},
+		"complex type in another schema extends a base with an xs:date element": {
+			"b.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:b" elementFormDefault="qualified">
+	<xsd:complexType name="Base"><xsd:sequence>
+		<xsd:element name="d" type="xsd:date" />
+	</xsd:sequence></xsd:complexType>
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="x" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`,
+			"schema.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:example:b" targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:example:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="x" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+	<xsd:complexType name="Derived"><xsd:complexContent><xsd:extension base="b:Base"><xsd:sequence>
+		<xsd:element name="y" type="xsd:string" />
+	</xsd:sequence></xsd:extension></xsd:complexContent></xsd:complexType>
+</xsd:schema>
+`},
 	}
 
 	for name, files := range cases {

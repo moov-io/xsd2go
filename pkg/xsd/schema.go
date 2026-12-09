@@ -24,7 +24,6 @@ type Schema struct {
 	ComplexTypes          []ComplexType      `xml:"complexType"`
 	SimpleTypes           []SimpleType       `xml:"simpleType"`
 	importedModules       map[string]*Schema `xml:"-"`
-	timeTypeNames         *timeTypeNames     `xml:"-"`
 	ModulesPath           string             `xml:"-"`
 	filePath              string             `xml:"-"`
 	inlinedElements       []Element          `xml:"-"`
@@ -163,7 +162,7 @@ func (sch *Schema) encodingXmlImportNeeded() bool {
 	return len(sch.Elements) != 0 || len(sch.ComplexTypes) != 0
 }
 
-// UsesTimeTypes reports if the generated code uses the XsdDate, XsdDateTime or XsdTime types.
+// UsesTimeTypes reports if the generated code uses the xsdDate, xsdDateTime or xsdTime types.
 // The template writes these types, and the imports they need, only when this is true.
 //
 // A top-level element is a struct with its attributes and child elements as fields,
@@ -301,7 +300,7 @@ func (sch *Schema) GoImportsNeeded() []string {
 	for name, importedMod := range sch.importedModules {
 		if !used[name] {
 			// The import was registered for a reference, but no generated field names the package.
-			// For example, a ref to an xs:date element of another schema uses the local XsdDate type.
+			// For example, a ref to an xs:date element of another schema uses the local xsdDate type.
 			continue
 		}
 		imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, importedMod.GoPackageName()))

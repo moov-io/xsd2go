@@ -179,7 +179,7 @@ func (st *SimpleType) GoTypeName() string {
 		// A simple type that restricts a built-in xs:date, xs:dateTime or xs:time is an alias of the
 		// generated type of this package.
 		if builtin := simpleTypeBuiltinTimeGoType(st); builtin != "" {
-			return st.schema.renameTimeGoType(builtin)
+			return builtin
 		}
 		return st.Restriction.typ.GoTypeName()
 	}
@@ -187,7 +187,7 @@ func (st *SimpleType) GoTypeName() string {
 }
 
 // IsAlias reports if the Go type of this simple type is an alias, written as "type NAME = TYPE".
-// A defined type, such as "type NAME XsdDate", does not have the methods of XsdDate. An alias does.
+// A defined type, such as "type NAME xsdDate", does not have the methods of xsdDate. An alias does.
 func (st *SimpleType) IsAlias() bool {
 	return simpleTypeBuiltinTimeGoType(st) != ""
 }
@@ -256,9 +256,9 @@ func (st staticType) compile(*Schema, *Element) {
 
 // Go types for xs:date, xs:dateTime and xs:time. The template writes them in each package that uses them.
 const (
-	timeGoTypeDate     = "XsdDate"
-	timeGoTypeDateTime = "XsdDateTime"
-	timeGoTypeTime     = "XsdTime"
+	timeGoTypeDate     = "xsdDate"
+	timeGoTypeDateTime = "xsdDateTime"
+	timeGoTypeTime     = "xsdTime"
 )
 
 func isTimeGoType(name string) bool {

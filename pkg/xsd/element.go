@@ -70,15 +70,8 @@ func (e *Element) GoMemLayout() string {
 
 func (e *Element) GoTypeName() string {
 	if e.Type != "" {
-		// A built-in xs:date, xs:dateTime or xs:time uses the name of the generated type of this package.
-		if builtinTimeGoType(e.typ) != "" {
-			return e.schema.renameTimeGoType(e.typ.GoName())
-		}
 		return e.typ.GoName()
 	} else if e.Ref != "" {
-		if builtin := elementBuiltinTimeGoType(e.refElm); builtin != "" {
-			return e.schema.renameTimeGoType(builtin)
-		}
 		return e.refElm.GoTypeName()
 	} else if e.isPlainString() {
 		return "string"
@@ -87,7 +80,7 @@ func (e *Element) GoTypeName() string {
 }
 
 func (e *Element) GoForeignModule() string {
-	// Each package writes its own XsdDate, XsdDateTime and XsdTime types. A field never names the type of another package.
+	// Each package writes its own xsdDate, xsdDateTime and xsdTime types. A field never names the type of another package.
 	// The prefix is removed only when the field uses the generated date or time type of this package.
 	// A field of a simple type from another schema (for example b.ISODate) keeps the prefix of that package.
 	if e.usesLocalTimeType() {
@@ -191,7 +184,9 @@ func (e *Element) usesLocalTimeType() bool {
 		return builtinTimeGoType(e.typ) != ""
 	}
 	if e.Ref != "" && e.refElm != nil {
-		return elementBuiltinTimeGoType(e.refElm) != ""
+		// Only a ref to an element of a built-in xs:date, xs:dateTime or xs:time uses the local type.
+		// A ref to an element of a named simple type keeps the name and the package of that simple type.
+		return builtinTimeGoType(e.refElm.typ) != ""
 	}
 	return false
 }
