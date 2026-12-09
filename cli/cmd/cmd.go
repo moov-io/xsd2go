@@ -50,12 +50,12 @@ var convert = cli.Command{
 	Flags: []cli.Flag{
 		cli.StringSliceFlag{
 			Name:  "template-name",
-			Usage: "Defines template(s) to use for the packaged application. Example: --template-name='/pkg/templates/types.tmpl'",
+			Usage: "Defines template(s) to use. The built-in template is '/pkg/template/types.tmpl'. The path of a custom template is relative to the working directory. A template named NAME.tgo or NAME.go.tmpl writes NAME.go. Example: --template-name='templates/types.tmpl'",
 		},
 		cli.StringFlag{
 			Name:  "output-file",
 			Value: "models.go",
-			Usage: "Defines template to use for the packaged application. Example: --output-file='models.go'",
+			Usage: "Defines the name of the generated file for templates that do not set their own name. Example: --output-file='models.go'",
 		},
 		cli.StringSliceFlag{
 			Name:  "xmlns-override",
