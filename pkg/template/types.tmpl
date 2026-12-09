@@ -45,13 +45,12 @@ import (
   {{- if .ContainsText }}
     Text string `xml:",chardata"`
   {{- end}}
-  innerXml string `xml:",innerxml"`
   }
 {{end}}
 
 // XSD SimpleType declarations
 {{range .ExportableSimpleTypes }}
-  type {{ .GoName }} {{ .GoTypeName }}
+  type {{ .GoName }} {{ if .IsAlias }}= {{ end }}{{ .GoTypeName }}
 
   {{ $simpleType := . }}
   {{ range .Enums }}
@@ -59,3 +58,208 @@ import (
   {{end }}
 
 {{end}}
+
+{{ if .UsesTimeTypes }}
+// XSD date and time types.
+//
+// {{ .TimeTypeNames.Date }}, {{ .TimeTypeNames.DateTime }} and {{ .TimeTypeNames.Time }} keep the text of an xs:date, xs:dateTime or xs:time value exactly as it was read,
+// including the fraction of a second and the time zone. The text is not changed when the value is read or written.
+//
+// MarshalText and UnmarshalText check the text against the XSD format. They return an error for a value that is empty,
+// has the wrong format or is not a real date or time (for example 2023-02-30).
+// This is the reason why an empty element in an XML document is an error, and so is a value that was not set.
+//
+// The types do not use a time zone of their own. A value with no zone is a "local" value in XSD.
+// Time reads it as UTC, and TimeIn reads it in the location that you give.
+// The date part of the time.Time for an {{ .TimeTypeNames.Time }} is 0000-01-01.
+//
+// The XSD format for years is limited to four digits (0000 to 9999) here.
+
+// {{ .TimeTypeNames.Date }} is an xs:date value: YYYY-MM-DD with an optional time zone (Z or +hh:mm or -hh:mm).
+type {{ .TimeTypeNames.Date }} string
+
+// {{ .TimeTypeNames.DateTime }} is an xs:dateTime value: YYYY-MM-DDThh:mm:ss with an optional fraction of a second and an optional time zone.
+// The time 24:00:00 is the end of the day and is read as 00:00:00 of the next day.
+type {{ .TimeTypeNames.DateTime }} string
+
+// {{ .TimeTypeNames.Time }} is an xs:time value: hh:mm:ss with an optional fraction of a second and an optional time zone.
+type {{ .TimeTypeNames.Time }} string
+
+// {{ .TimeTypeNames.NewDate }} writes the date of t in the location of t, with no time zone.
+func {{ .TimeTypeNames.NewDate }}(t time.Time) {{ .TimeTypeNames.Date }} { return {{ .TimeTypeNames.Date }}(t.Format("2006-01-02")) }
+
+// {{ .TimeTypeNames.NewDateTime }} writes t with the UTC offset of its location. An offset of zero is written as Z.
+// The fraction of a second has no trailing zeros.
+func {{ .TimeTypeNames.NewDateTime }}(t time.Time) {{ .TimeTypeNames.DateTime }} {
+	return {{ .TimeTypeNames.DateTime }}(t.Format("2006-01-02T15:04:05.999999999Z07:00"))
+}
+
+// {{ .TimeTypeNames.NewTime }} writes the time of day of t with the UTC offset of its location. An offset of zero is written as Z.
+// The fraction of a second has no trailing zeros.
+func {{ .TimeTypeNames.NewTime }}(t time.Time) {{ .TimeTypeNames.Time }} { return {{ .TimeTypeNames.Time }}(t.Format("15:04:05.999999999Z07:00")) }
+
+// MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:date.
+func (d {{ .TimeTypeNames.Date }}) MarshalText() ([]byte, error) {
+	if _, err := d.Time(); err != nil {
+		return nil, err
+	}
+	return []byte(d), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
+// returns an error if the value is not a valid xs:date.
+func (d *{{ .TimeTypeNames.Date }}) UnmarshalText(text []byte) error {
+	v := {{ .TimeTypeNames.Date }}(strings.Trim(string(text), " \t\r\n"))
+	if _, err := v.Time(); err != nil {
+		return err
+	}
+	*d = v
+	return nil
+}
+
+// Time returns the date as a time.Time at 00:00:00. A value with no time zone is in UTC.
+func (d {{ .TimeTypeNames.Date }}) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+
+// TimeIn is like Time, but a value with no time zone is in loc.
+func (d {{ .TimeTypeNames.Date }}) TimeIn(loc *time.Location) (time.Time, error) {
+	return {{ .TimeTypeNames.Parse }}("xs:date", {{ .TimeTypeNames.DateRE }}, string(d), loc)
+}
+
+// MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:dateTime.
+func (d {{ .TimeTypeNames.DateTime }}) MarshalText() ([]byte, error) {
+	if _, err := d.Time(); err != nil {
+		return nil, err
+	}
+	return []byte(d), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
+// returns an error if the value is not a valid xs:dateTime.
+func (d *{{ .TimeTypeNames.DateTime }}) UnmarshalText(text []byte) error {
+	v := {{ .TimeTypeNames.DateTime }}(strings.Trim(string(text), " \t\r\n"))
+	if _, err := v.Time(); err != nil {
+		return err
+	}
+	*d = v
+	return nil
+}
+
+// Time returns the date and time as a time.Time. A value with no time zone is in UTC.
+func (d {{ .TimeTypeNames.DateTime }}) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+
+// TimeIn is like Time, but a value with no time zone is in loc.
+func (d {{ .TimeTypeNames.DateTime }}) TimeIn(loc *time.Location) (time.Time, error) {
+	return {{ .TimeTypeNames.Parse }}("xs:dateTime", {{ .TimeTypeNames.DateTimeRE }}, string(d), loc)
+}
+
+// MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:time.
+func (d {{ .TimeTypeNames.Time }}) MarshalText() ([]byte, error) {
+	if _, err := d.Time(); err != nil {
+		return nil, err
+	}
+	return []byte(d), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
+// returns an error if the value is not a valid xs:time.
+func (d *{{ .TimeTypeNames.Time }}) UnmarshalText(text []byte) error {
+	v := {{ .TimeTypeNames.Time }}(strings.Trim(string(text), " \t\r\n"))
+	if _, err := v.Time(); err != nil {
+		return err
+	}
+	*d = v
+	return nil
+}
+
+// Time returns the time of day as a time.Time on 0000-01-01. A value with no time zone is in UTC.
+func (d {{ .TimeTypeNames.Time }}) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+
+// TimeIn is like Time, but a value with no time zone is in loc.
+func (d {{ .TimeTypeNames.Time }}) TimeIn(loc *time.Location) (time.Time, error) {
+	return {{ .TimeTypeNames.Parse }}("xs:time", {{ .TimeTypeNames.TimeRE }}, string(d), loc)
+}
+
+const {{ .TimeTypeNames.ZonePattern }} = `(?P<zone>Z|[+-][0-9]{2}:[0-9]{2})?`
+
+var (
+	{{ .TimeTypeNames.DateRE }}     = regexp.MustCompile(`^(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})` + {{ .TimeTypeNames.ZonePattern }} + `$`)
+	{{ .TimeTypeNames.DateTimeRE }} = regexp.MustCompile(`^(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})T(?P<time>[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?)` + {{ .TimeTypeNames.ZonePattern }} + `$`)
+	{{ .TimeTypeNames.TimeRE }}     = regexp.MustCompile(`^(?P<time>[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?)` + {{ .TimeTypeNames.ZonePattern }} + `$`)
+)
+
+func {{ .TimeTypeNames.Parse }}(kind string, re *regexp.Regexp, value string, loc *time.Location) (time.Time, error) {
+	m := re.FindStringSubmatch(value)
+	if m == nil {
+		return time.Time{}, fmt.Errorf("invalid %s value %q", kind, value)
+	}
+	parts := map[string]string{}
+	for i, name := range re.SubexpNames() {
+		if name != "" {
+			parts[name] = m[i]
+		}
+	}
+
+	if zone := parts["zone"]; zone != "" {
+		var err error
+		if loc, err = {{ .TimeTypeNames.ParseZone }}(zone); err != nil {
+			return time.Time{}, fmt.Errorf("invalid %s value %q: %w", kind, value, err)
+		}
+	}
+	if loc == nil {
+		loc = time.UTC
+	}
+
+	hasDate := parts["date"] != ""
+	date, clock := parts["date"], parts["time"]
+	if !hasDate {
+		date = "0000-01-01"
+	}
+	if clock == "" {
+		clock = "00:00:00"
+	}
+
+	// 24:00:00 is the end of the day. It is only valid when the fraction of a second is zero.
+	endOfDay := false
+	if strings.HasPrefix(clock, "24:") {
+		fraction := strings.TrimPrefix(clock, "24:00:00")
+		if fraction == clock || strings.Trim(fraction, ".0") != "" {
+			return time.Time{}, fmt.Errorf("invalid %s value %q: hour 24 is only valid as 24:00:00", kind, value)
+		}
+		clock, endOfDay = "00:00:00", true
+	}
+
+	// 24:00:00 is the start of the next day. Move the calendar date before the time is put in a location,
+	// because 00:00:00 of a day can not exist in a location that starts daylight saving time at midnight.
+	if endOfDay && hasDate {
+		d, err := time.Parse("2006-01-02", date)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("invalid %s value %q: %w", kind, value, err)
+		}
+		date = d.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+
+	// Go reads a fraction of a second after the seconds, even when the layout does not have it.
+	t, err := time.ParseInLocation("2006-01-02T15:04:05", date+"T"+clock, loc)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("invalid %s value %q: %w", kind, value, err)
+	}
+	return t, nil
+}
+
+// {{ .TimeTypeNames.ParseZone }} reads Z, +hh:mm or -hh:mm. XSD allows offsets up to 14:00.
+func {{ .TimeTypeNames.ParseZone }}(zone string) (*time.Location, error) {
+	if zone == "Z" {
+		return time.UTC, nil
+	}
+	hours := int(zone[1]-'0')*10 + int(zone[2]-'0')
+	minutes := int(zone[4]-'0')*10 + int(zone[5]-'0')
+	if minutes > 59 || hours > 14 || (hours == 14 && minutes != 0) {
+		return nil, fmt.Errorf("time zone offset %q is out of range", zone)
+	}
+	offset := hours*3600 + minutes*60
+	if zone[0] == '-' {
+		offset = -offset
+	}
+	return time.FixedZone("", offset), nil
+}
+{{ end }}

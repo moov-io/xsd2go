@@ -24,6 +24,7 @@ type Schema struct {
 	ComplexTypes          []ComplexType      `xml:"complexType"`
 	SimpleTypes           []SimpleType       `xml:"simpleType"`
 	importedModules       map[string]*Schema `xml:"-"`
+	timeTypeNames         *timeTypeNames     `xml:"-"`
 	ModulesPath           string             `xml:"-"`
 	filePath              string             `xml:"-"`
 	inlinedElements       []Element          `xml:"-"`
@@ -162,6 +163,44 @@ func (sch *Schema) encodingXmlImportNeeded() bool {
 	return len(sch.Elements) != 0 || len(sch.ComplexTypes) != 0
 }
 
+// UsesTimeTypes reports if the generated code uses the XsdDate, XsdDateTime or XsdTime types.
+// The template writes these types, and the imports they need, only when this is true.
+//
+// A top-level element is a struct with its attributes and child elements as fields,
+// so only those fields count. The type of the element itself is not one of these types.
+func (sch *Schema) UsesTimeTypes() bool {
+	for _, el := range sch.ExportableElements() {
+		if usesTimeType(el.Attributes(), el.Elements()) {
+			return true
+		}
+	}
+	for _, ct := range sch.ExportableComplexTypes() {
+		if usesTimeType(ct.Attributes(), ct.Elements()) {
+			return true
+		}
+	}
+	for _, st := range sch.ExportableSimpleTypes() {
+		if simpleTypeBuiltinTimeGoType(&st) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+func usesTimeType(attributes []Attribute, elements []Element) bool {
+	for _, attr := range attributes {
+		if attributeBuiltinTimeGoType(&attr) != "" {
+			return true
+		}
+	}
+	for _, el := range elements {
+		if elementBuiltinTimeGoType(&el) != "" {
+			return true
+		}
+	}
+	return false
+}
+
 func (sch *Schema) ExportableElements() []Element {
 	return append(sch.Elements, sch.inlinedElements...)
 }
@@ -254,11 +293,45 @@ func (sch *Schema) GoImportsNeeded() []string {
 	if sch.encodingXmlImportNeeded() {
 		imports = append(imports, "encoding/xml")
 	}
-	for _, importedMod := range sch.importedModules {
+	if sch.UsesTimeTypes() {
+		// The helper code for the XSD date and time types uses these packages.
+		imports = append(imports, "fmt", "regexp", "strings", "time")
+	}
+	used := sch.usedForeignModules()
+	for name, importedMod := range sch.importedModules {
+		if !used[name] {
+			// The import was registered for a reference, but no generated field names the package.
+			// For example, a ref to an xs:date element of another schema uses the local XsdDate type.
+			continue
+		}
 		imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, importedMod.GoPackageName()))
 	}
 	sort.Strings(imports)
 	return imports
+}
+
+// usedForeignModules returns the package names that the generated fields of this schema use as a prefix.
+func (sch *Schema) usedForeignModules() map[string]bool {
+	used := map[string]bool{}
+	add := func(attributes []Attribute, elements []Element) {
+		for _, attr := range attributes {
+			if m := attr.GoForeignModule(); m != "" {
+				used[strings.TrimSuffix(m, ".")] = true
+			}
+		}
+		for _, el := range elements {
+			if m := el.GoForeignModule(); m != "" {
+				used[strings.TrimSuffix(m, ".")] = true
+			}
+		}
+	}
+	for _, el := range sch.ExportableElements() {
+		add(el.Attributes(), el.Elements())
+	}
+	for _, ct := range sch.ExportableComplexTypes() {
+		add(ct.Attributes(), ct.Elements())
+	}
+	return used
 }
 
 func (sch *Schema) registerImportedModule(module *Schema) {

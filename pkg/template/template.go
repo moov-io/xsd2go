@@ -35,6 +35,10 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 
 	// Build and format the file in memory first. A failed template does not leave an empty file,
 	// and the file is closed when WriteFile returns.
+	// The name methods of the elements use the package that is written now for the generated date and time types.
+	xsd.LockGeneratedPackage(schema)
+	defer xsd.UnlockGeneratedPackage()
+
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, schema); err != nil {
 		return fmt.Errorf("Could not execute template: %v", err)
