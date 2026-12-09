@@ -179,7 +179,7 @@ func (sch *Schema) UsesTimeTypes() bool {
 		}
 	}
 	for _, st := range sch.ExportableSimpleTypes() {
-		if isTimeGoType(st.GoTypeName()) {
+		if simpleTypeBuiltinTimeGoType(&st) != "" {
 			return true
 		}
 	}
@@ -188,12 +188,12 @@ func (sch *Schema) UsesTimeTypes() bool {
 
 func usesTimeType(attributes []Attribute, elements []Element) bool {
 	for _, attr := range attributes {
-		if isTimeGoType(attr.GoType()) {
+		if attributeBuiltinTimeGoType(&attr) != "" {
 			return true
 		}
 	}
 	for _, el := range elements {
-		if isTimeGoType(el.GoTypeName()) {
+		if elementBuiltinTimeGoType(&el) != "" {
 			return true
 		}
 	}
@@ -296,11 +296,41 @@ func (sch *Schema) GoImportsNeeded() []string {
 		// The helper code for the XSD date and time types uses these packages.
 		imports = append(imports, "fmt", "regexp", "strings", "time")
 	}
-	for _, importedMod := range sch.importedModules {
+	used := sch.usedForeignModules()
+	for name, importedMod := range sch.importedModules {
+		if !used[name] {
+			// The import was registered for a reference, but no generated field names the package.
+			// For example, a ref to an xs:date element of another schema uses the local XsdDate type.
+			continue
+		}
 		imports = append(imports, fmt.Sprintf("%s/%s", sch.ModulesPath, importedMod.GoPackageName()))
 	}
 	sort.Strings(imports)
 	return imports
+}
+
+// usedForeignModules returns the package names that the generated fields of this schema use as a prefix.
+func (sch *Schema) usedForeignModules() map[string]bool {
+	used := map[string]bool{}
+	add := func(attributes []Attribute, elements []Element) {
+		for _, attr := range attributes {
+			if m := attr.GoForeignModule(); m != "" {
+				used[strings.TrimSuffix(m, ".")] = true
+			}
+		}
+		for _, el := range elements {
+			if m := el.GoForeignModule(); m != "" {
+				used[strings.TrimSuffix(m, ".")] = true
+			}
+		}
+	}
+	for _, el := range sch.ExportableElements() {
+		add(el.Attributes(), el.Elements())
+	}
+	for _, ct := range sch.ExportableComplexTypes() {
+		add(ct.Attributes(), ct.Elements())
+	}
+	return used
 }
 
 func (sch *Schema) registerImportedModule(module *Schema) {

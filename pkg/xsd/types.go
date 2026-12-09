@@ -176,6 +176,11 @@ func (st *SimpleType) GoName() string {
 
 func (st *SimpleType) GoTypeName() string {
 	if st.Restriction != nil && st.Restriction.typ != nil {
+		// A simple type that restricts a built-in xs:date, xs:dateTime or xs:time is an alias of the
+		// generated type of this package.
+		if builtin := simpleTypeBuiltinTimeGoType(st); builtin != "" {
+			return st.schema.renameTimeGoType(builtin)
+		}
 		return st.Restriction.typ.GoTypeName()
 	}
 	return "string"
@@ -184,7 +189,7 @@ func (st *SimpleType) GoTypeName() string {
 // IsAlias reports if the Go type of this simple type is an alias, written as "type NAME = TYPE".
 // A defined type, such as "type NAME XsdDate", does not have the methods of XsdDate. An alias does.
 func (st *SimpleType) IsAlias() bool {
-	return isTimeGoType(st.GoTypeName())
+	return simpleTypeBuiltinTimeGoType(st) != ""
 }
 
 func (st *SimpleType) Schema() *Schema {
@@ -258,6 +263,60 @@ const (
 
 func isTimeGoType(name string) bool {
 	return name == timeGoTypeDate || name == timeGoTypeDateTime || name == timeGoTypeTime
+}
+
+// builtinTimeGoType returns the generated Go type for a built-in xs:date, xs:dateTime or xs:time type,
+// and "" for every other type. A type that the schema defines with the same name is not a built-in type.
+func builtinTimeGoType(t Type) string {
+	st, ok := t.(staticType)
+	if !ok {
+		return ""
+	}
+	if isTimeGoType(string(st)) {
+		return string(st)
+	}
+	return ""
+}
+
+func simpleTypeBuiltinTimeGoType(st *SimpleType) string {
+	if st == nil || st.Restriction == nil {
+		return ""
+	}
+	if name := builtinTimeGoType(st.Restriction.typ); name != "" {
+		return name
+	}
+	if base, ok := st.Restriction.typ.(*SimpleType); ok && base != st {
+		return simpleTypeBuiltinTimeGoType(base)
+	}
+	return ""
+}
+
+// elementBuiltinTimeGoType returns the generated Go type when the value of the element is a built-in
+// xs:date, xs:dateTime or xs:time, also through a ref or a simple type that restricts one of them.
+func elementBuiltinTimeGoType(e *Element) string {
+	if e.Ref != "" && e.refElm != nil {
+		return elementBuiltinTimeGoType(e.refElm)
+	}
+	if name := builtinTimeGoType(e.typ); name != "" {
+		return name
+	}
+	if st, ok := e.typ.(*SimpleType); ok {
+		return simpleTypeBuiltinTimeGoType(st)
+	}
+	return ""
+}
+
+func attributeBuiltinTimeGoType(a *Attribute) string {
+	if a.Ref != "" && a.refAttr != nil {
+		return attributeBuiltinTimeGoType(a.refAttr)
+	}
+	if name := builtinTimeGoType(a.typ); name != "" {
+		return name
+	}
+	if st, ok := a.typ.(*SimpleType); ok {
+		return simpleTypeBuiltinTimeGoType(st)
+	}
+	return ""
 }
 
 var staticTypes = map[string]staticType{

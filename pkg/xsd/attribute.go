@@ -36,6 +36,10 @@ func (a *Attribute) GoType() string {
 	if a.typ == nil {
 		return "string"
 	}
+	// A built-in xs:date, xs:dateTime or xs:time uses the name of the generated type of this package.
+	if builtinTimeGoType(a.typ) != "" {
+		return a.schema.renameTimeGoType(a.typ.GoName())
+	}
 	return a.typ.GoName()
 }
 

@@ -80,6 +80,8 @@ Each template needs its own output file name. If two templates have the same out
 
 The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `XsdDate`, `XsdDateTime` and `XsdTime`. The template writes these types in each generated package that uses them. A simple type that restricts one of them is an alias, for example `type ISODate = XsdDate`.
 
+If the schema declares a type or a top-level element with the Go name `XsdDate`, `XsdDateTime` or `XsdTime` (or with the name of a helper of these types), the generated types get a number suffix, for example `XsdDate2`. This prevents two declarations with the same name.
+
 Each type is a `string` that keeps the exact text of the value, including the fraction of a second and the time zone. The generated code does not choose a time zone. The types have these functions:
 
 * `MarshalText` and `UnmarshalText` check the value against the XSD format, so `encoding/xml` reads and writes the exact text. An empty value, a value with the wrong format and a value that is not a real date or time (for example `2023-02-30`) are errors. This includes a field that was not set, unless the field is a pointer, a slice, or an attribute with `use="optional"`. An attribute with no `use` is optional in XSD, but the generated code writes it as a required attribute, so an attribute of a date or time type that was not set is also an error.
