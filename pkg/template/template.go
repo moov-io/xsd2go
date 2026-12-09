@@ -46,7 +46,7 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 	}
 
 	if err := os.WriteFile(goFile, p, 0o644); err != nil {
-		return fmt.Errorf("Could not write '%s': %v", goFile, err)
+		return fmt.Errorf("Could not write '%s': %w", goFile, err)
 	}
 
 	return nil
