@@ -90,12 +90,8 @@ func (e *Element) GoForeignModule() string {
 	// Each package writes its own XsdDate, XsdDateTime and XsdTime types. A field never names the type of another package.
 	// The prefix is removed only when the field uses the generated date or time type of this package.
 	// A field of a simple type from another schema (for example b.ISODate) keeps the prefix of that package.
-	if sch := e.schema; sch != nil {
-		n := sch.TimeTypeNames()
-		switch e.GoTypeName() {
-		case n.Date, n.DateTime, n.Time:
-			return ""
-		}
+	if e.usesLocalTimeType() {
+		return ""
 	}
 	if e.isPlainString() && e.refElm == nil && e.typ == nil {
 		return ""
@@ -185,4 +181,17 @@ func (e *Element) prefixNameWithParent(parentElement *Element) {
 
 func (e *Element) Array() bool {
 	return e.isArray()
+}
+
+// usesLocalTimeType reports if the field of this element uses the generated date or time type of its own package.
+// It follows the same branches as GoTypeName, and it checks the built-in type, not the Go name.
+// A type from another schema with the Go name XsdDate is not the built-in xs:date.
+func (e *Element) usesLocalTimeType() bool {
+	if e.Type != "" {
+		return builtinTimeGoType(e.typ) != ""
+	}
+	if e.Ref != "" && e.refElm != nil {
+		return elementBuiltinTimeGoType(e.refElm) != ""
+	}
+	return false
 }

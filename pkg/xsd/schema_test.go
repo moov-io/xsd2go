@@ -259,3 +259,46 @@ func TestElementOfSimpleTypeInOtherSchemaKeepsPrefix(t *testing.T) {
 	require.Equal(t, "b.", elements[0].GoForeignModule())
 	require.Contains(t, a.GoImportsNeeded(), "user.com/private/gen/b")
 }
+
+func TestElementOfForeignTypeNamedXsdDateKeepsPrefix(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600))
+	}
+	write("b.xsd", `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:b" elementFormDefault="qualified">
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="X" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`)
+	write("a.xsd", `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:example:b" xmlns:a="urn:example:a"
+		targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:example:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="Doc"><xsd:sequence>
+		<xsd:element name="When" type="b:XsdDate" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`)
+
+	ws, err := NewWorkspace("user.com/private/gen", filepath.Join(dir, "a.xsd"), nil)
+	require.NoError(t, err)
+
+	var a *Schema
+	for _, sch := range ws.Cache {
+		if sch.TargetNamespace == "urn:example:a" {
+			a = sch
+		}
+	}
+	require.NotNil(t, a)
+
+	cts := a.ExportableComplexTypes()
+	require.Len(t, cts, 1)
+	elements := cts[0].Elements()
+	require.Len(t, elements, 1)
+	// b.XsdDate is a complex type of b, not the built-in xs:date. The prefix and the import of b stay.
+	require.Equal(t, "XsdDate", elements[0].GoTypeName())
+	require.Equal(t, "b.", elements[0].GoForeignModule())
+	require.Contains(t, a.GoImportsNeeded(), "user.com/private/gen/b")
+}

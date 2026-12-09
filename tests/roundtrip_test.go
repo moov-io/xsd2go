@@ -93,6 +93,22 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 	</xsd:sequence></xsd:complexType>
 </xsd:schema>
 `},
+		"element of a complex type named XsdDate in another schema": {
+			"b.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:b" elementFormDefault="qualified">
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="X" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`,
+			"schema.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:example:b" targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:example:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="Doc"><xsd:sequence>
+		<xsd:element name="When" type="b:XsdDate" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`},
 	}
 
 	for name, files := range cases {
