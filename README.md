@@ -76,9 +76,16 @@ You can set `--template-name` more than once. The tool runs each template and wr
 
 Each template needs its own output file name. If two templates have the same output file name, the second one overwrites the first. Give extra templates a `.tgo` or `.go.tmpl` name to prevent this.
 
-### Known limits for date and time types
+### Date and time types
 
-The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to `time.Time`, and it writes a simple type that restricts one of them as `type NAME time.Time`. These types have two limits:
+The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `XsdDate`, `XsdDateTime` and `XsdTime`. The template writes these types in each generated package that uses them. A simple type that restricts one of them is an alias, for example `type ISODate = XsdDate`.
 
-* The generated file uses `time.Time` but does not import the `time` package. Run `goimports -w` on the generated files, or add the import yourself.
-* A type such as `type ISODate time.Time` does not keep the text methods of `time.Time`. The XML decoder does not read the value into the field, and the encoder writes an empty element. If your XSD files have date or time fields, use a custom template, or replace these types in the generated code with types that have `MarshalText` and `UnmarshalText` methods.
+Each type is a `string` that keeps the exact text of the value, including the fraction of a second and the time zone. The generated code does not choose a time zone. The types have these functions:
+
+* `MarshalText` and `UnmarshalText` check the value against the XSD format, so `encoding/xml` reads and writes the exact text. An empty value, a value with the wrong format and a value that is not a real date or time (for example `2023-02-30`) are errors. This includes a field that was not set, unless it is a pointer or has `omitempty`.
+* `Time()` returns a `time.Time`. A value with no time zone is read as UTC. `TimeIn(loc)` reads a value with no time zone in `loc`. A time zone in the value is always used. The date part of the `time.Time` for an `XsdTime` is `0000-01-01`.
+* `NewXsdDate(t)`, `NewXsdDateTime(t)` and `NewXsdTime(t)` write a `time.Time` with the UTC offset of its location. `NewXsdDate` writes no time zone.
+
+The year must have four digits, and the time `24:00:00` is the end of the day. A facet in the XSD (for example a `pattern` that allows only `Z` as the time zone) is not checked.
+
+Use a custom template if you need other types, for example to use `time.Time` in a fixed time zone.

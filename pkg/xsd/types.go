@@ -181,6 +181,12 @@ func (st *SimpleType) GoTypeName() string {
 	return "string"
 }
 
+// IsAlias reports if the Go type of this simple type is an alias, written as "type NAME = TYPE".
+// A defined type, such as "type NAME XsdDate", does not have the methods of XsdDate. An alias does.
+func (st *SimpleType) IsAlias() bool {
+	return isTimeGoType(st.GoTypeName())
+}
+
 func (st *SimpleType) Schema() *Schema {
 	return st.schema
 }
@@ -243,11 +249,22 @@ func (staticType) ContainsText() bool {
 func (st staticType) compile(*Schema, *Element) {
 }
 
+// Go types for xs:date, xs:dateTime and xs:time. The template writes them in each package that uses them.
+const (
+	timeGoTypeDate     = "XsdDate"
+	timeGoTypeDateTime = "XsdDateTime"
+	timeGoTypeTime     = "XsdTime"
+)
+
+func isTimeGoType(name string) bool {
+	return name == timeGoTypeDate || name == timeGoTypeDateTime || name == timeGoTypeTime
+}
+
 var staticTypes = map[string]staticType{
 	"string":             "string",
 	"language":           "string",
-	"dateTime":           "time.Time",
-	"date":               "time.Time",
+	"dateTime":           timeGoTypeDateTime,
+	"date":               timeGoTypeDate,
 	"base64Binary":       "string",
 	"normalizedString":   "string",
 	"token":              "string",
@@ -274,7 +291,7 @@ var staticTypes = map[string]staticType{
 	"gMonthDay":          "string",
 	"gDay":               "string",
 	"gMonth":             "string",
-	"time":               "time.Time",
+	"time":               timeGoTypeTime,
 }
 
 func StaticType(name string) staticType {

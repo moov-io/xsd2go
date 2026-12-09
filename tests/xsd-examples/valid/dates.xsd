@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Small schema in the style of ISO 20022 messages. Written for this project. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+		xmlns:dates="urn:example:xsd2go:dates.001"
+		targetNamespace="urn:example:xsd2go:dates.001"
+		elementFormDefault="qualified">
+	<xsd:element name="Document" type="dates:Document" />
+	<xsd:simpleType name="ISODate">
+		<xsd:restriction base="xsd:date" />
+	</xsd:simpleType>
+	<xsd:simpleType name="ISODateTime">
+		<xsd:restriction base="xsd:dateTime" />
+	</xsd:simpleType>
+	<xsd:simpleType name="ISOTime">
+		<xsd:restriction base="xsd:time" />
+	</xsd:simpleType>
+	<xsd:complexType name="Document">
+		<xsd:sequence>
+			<xsd:element name="MsgId" type="xsd:string" />
+			<xsd:element name="CreDtTm" type="dates:ISODateTime" />
+			<xsd:element name="IntrBkSttlmDt" type="dates:ISODate" />
+			<xsd:element name="AccptncDtTm" type="xsd:dateTime" minOccurs="0" />
+			<xsd:element name="CutOffTm" type="xsd:time" />
+			<xsd:element name="ReqdExctnDt" type="xsd:date" />
+		</xsd:sequence>
+		<xsd:attribute name="IssuedOn" type="xsd:date" use="optional" />
+	</xsd:complexType>
+</xsd:schema>

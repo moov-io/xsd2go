@@ -264,8 +264,6 @@ type SignatureType struct {
 	KeyInfo *KeyInfoType `xml:"KeyInfo"`
 
 	Object []ObjectType `xml:"Object"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type SignatureValueType struct {
@@ -273,8 +271,7 @@ type SignatureValueType struct {
 
 	Id string `xml:"Id,attr,omitempty"`
 
-	Text     string `xml:",chardata"`
-	innerXml string `xml:",innerxml"`
+	Text string `xml:",chardata"`
 }
 
 type SignedInfoType struct {
@@ -287,16 +284,12 @@ type SignedInfoType struct {
 	SignatureMethod SignatureMethodType `xml:"SignatureMethod"`
 
 	Reference []ReferenceType `xml:"Reference"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type CanonicalizationMethodType struct {
 	XMLName xml.Name
 
 	Algorithm string `xml:"Algorithm,attr"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type SignatureMethodType struct {
@@ -305,8 +298,6 @@ type SignatureMethodType struct {
 	Algorithm string `xml:"Algorithm,attr"`
 
 	HMACOutputLength *HMACOutputLengthType `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type ReferenceType struct {
@@ -323,16 +314,12 @@ type ReferenceType struct {
 	DigestMethod DigestMethodType `xml:"DigestMethod"`
 
 	DigestValue DigestValueType `xml:"DigestValue"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type TransformsType struct {
 	XMLName xml.Name
 
 	Transform []TransformType `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type TransformType struct {
@@ -341,16 +328,12 @@ type TransformType struct {
 	Algorithm string `xml:"Algorithm,attr"`
 
 	XPath []string `xml:"XPath"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type DigestMethodType struct {
 	XMLName xml.Name
 
 	Algorithm string `xml:"Algorithm,attr"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type KeyInfoType struct {
@@ -371,8 +354,6 @@ type KeyInfoType struct {
 	SPKIData []SPKIDataType `xml:"SPKIData"`
 
 	MgmtData []string `xml:"MgmtData"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type KeyValueType struct {
@@ -381,8 +362,6 @@ type KeyValueType struct {
 	DSAKeyValue *DSAKeyValueType `xml:"DSAKeyValue"`
 
 	RSAKeyValue *RSAKeyValueType `xml:"RSAKeyValue"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type RetrievalMethodType struct {
@@ -393,8 +372,6 @@ type RetrievalMethodType struct {
 	Type string `xml:"Type,attr,omitempty"`
 
 	Transforms *TransformsType `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type X509DataType struct {
@@ -409,8 +386,6 @@ type X509DataType struct {
 	X509Certificate string `xml:"X509Certificate"`
 
 	X509CRL string `xml:"X509CRL"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type X509IssuerSerialType struct {
@@ -419,8 +394,6 @@ type X509IssuerSerialType struct {
 	X509IssuerName string `xml:"X509IssuerName"`
 
 	X509SerialNumber int64 `xml:"X509SerialNumber"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type PGPDataType struct {
@@ -429,16 +402,12 @@ type PGPDataType struct {
 	PGPKeyID string `xml:"PGPKeyID"`
 
 	PGPKeyPacket string `xml:"PGPKeyPacket"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type SPKIDataType struct {
 	XMLName xml.Name
 
 	SPKISexp string `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type ObjectType struct {
@@ -449,8 +418,6 @@ type ObjectType struct {
 	MimeType string `xml:"MimeType,attr,omitempty"`
 
 	Encoding string `xml:"Encoding,attr,omitempty"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type ManifestType struct {
@@ -459,8 +426,6 @@ type ManifestType struct {
 	Id string `xml:"Id,attr,omitempty"`
 
 	Reference []ReferenceType `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type SignaturePropertiesType struct {
@@ -469,8 +434,6 @@ type SignaturePropertiesType struct {
 	Id string `xml:"Id,attr,omitempty"`
 
 	SignatureProperty []SignaturePropertyType `xml:",any"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type SignaturePropertyType struct {
@@ -479,8 +442,6 @@ type SignaturePropertyType struct {
 	Target string `xml:"Target,attr"`
 
 	Id string `xml:"Id,attr,omitempty"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type DSAKeyValueType struct {
@@ -491,8 +452,6 @@ type DSAKeyValueType struct {
 	Y CryptoBinary `xml:"Y"`
 
 	J *CryptoBinary `xml:"J"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 type RSAKeyValueType struct {
@@ -501,8 +460,6 @@ type RSAKeyValueType struct {
 	Modulus CryptoBinary `xml:"Modulus"`
 
 	Exponent CryptoBinary `xml:"Exponent"`
-
-	innerXml string `xml:",innerxml"`
 }
 
 // XSD SimpleType declarations
