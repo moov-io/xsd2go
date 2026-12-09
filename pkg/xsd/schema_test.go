@@ -144,8 +144,34 @@ func TestElementRefToDateInOtherSchema(t *testing.T) {
 	require.Len(t, cts, 1)
 	elements := cts[0].Elements()
 	require.Len(t, elements, 1)
-	require.Equal(t, "xsdDate", elements[0].GoTypeName())
+	require.Equal(t, "XsdDate", elements[0].GoTypeName())
 	require.Equal(t, "", elements[0].GoForeignModule())
+}
+
+func TestTimeTypeNamesAvoidDeclaredNames(t *testing.T) {
+	// The schema declares a simple type with the Go name XsdDate. The generated date type must use another name.
+	sch := loadTestSchema(t, `<xsd:simpleType name="XsdDate"><xsd:restriction base="xsd:string" /></xsd:simpleType>
+	<xsd:complexType name="Doc"><xsd:sequence>
+		<xsd:element name="Dt" type="xsd:date" />
+	</xsd:sequence></xsd:complexType>`)
+	require.True(t, sch.UsesTimeTypes())
+	names := sch.TimeTypeNames()
+	require.Equal(t, "XsdDate2", names.Date)
+	require.Equal(t, "XsdDateTime2", names.DateTime)
+	require.Equal(t, "NewXsdTime2", names.NewTime)
+
+	cts := sch.ExportableComplexTypes()
+	require.Len(t, cts, 1)
+	elements := cts[0].Elements()
+	require.Len(t, elements, 1)
+	require.Equal(t, "XsdDate2", elements[0].GoTypeName())
+}
+
+func TestTimeTypeNamesDefault(t *testing.T) {
+	sch := loadTestSchema(t, `<xsd:complexType name="Doc"><xsd:sequence>
+		<xsd:element name="Dt" type="xsd:date" />
+	</xsd:sequence></xsd:complexType>`)
+	require.Equal(t, defaultTimeTypeNames, sch.TimeTypeNames())
 }
 
 func TestSchemaTypeNamedXsdDateIsNotATimeType(t *testing.T) {

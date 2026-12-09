@@ -131,6 +131,36 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 	</xsd:sequence></xsd:extension></xsd:complexContent></xsd:complexType>
 </xsd:schema>
 `},
+		"derived complex type named XsdDate extends a base of another schema with an xs:date element": {
+			"b.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:b" elementFormDefault="qualified">
+	<xsd:complexType name="Base"><xsd:sequence>
+		<xsd:element name="d" type="xsd:date" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`,
+			"schema.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:example:b" targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:example:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="x" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+	<xsd:complexType name="Derived"><xsd:complexContent><xsd:extension base="b:Base"><xsd:sequence>
+		<xsd:element name="y" type="xsd:string" />
+	</xsd:sequence></xsd:extension></xsd:complexContent></xsd:complexType>
+</xsd:schema>
+`},
+		"enumeration constant named XsdDate": {
+			"schema.xsd": `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:a" elementFormDefault="qualified">
+	<xsd:simpleType name="Xsd"><xsd:restriction base="xsd:string">
+		<xsd:enumeration value="Date" />
+	</xsd:restriction></xsd:simpleType>
+	<xsd:element name="Root"><xsd:complexType><xsd:sequence>
+		<xsd:element name="d" type="xsd:date" />
+	</xsd:sequence></xsd:complexType></xsd:element>
+</xsd:schema>
+`},
 	}
 
 	for name, files := range cases {
@@ -154,4 +184,46 @@ func TestGeneratedCodeCompilesWithSchemaTypeNamedXsdDate(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestTimeTypeNamesPerPackage checks that a field uses the name of the generated date type of the package
+// that contains the field. A base type of another schema can be extended by a derived type, and the two
+// packages can have different names for the generated date type.
+func TestTimeTypeNamesPerPackage(t *testing.T) {
+	src := t.TempDir()
+	b := `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:b" elementFormDefault="qualified">
+	<xsd:complexType name="Base"><xsd:sequence>
+		<xsd:element name="d" type="xsd:date" />
+	</xsd:sequence></xsd:complexType>
+	<xsd:complexType name="XsdDate"><xsd:sequence>
+		<xsd:element name="x" type="xsd:string" />
+	</xsd:sequence></xsd:complexType>
+</xsd:schema>
+`
+	a := `<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:b" targetNamespace="urn:a" elementFormDefault="qualified">
+	<xsd:import namespace="urn:b" schemaLocation="b.xsd" />
+	<xsd:complexType name="Derived"><xsd:complexContent><xsd:extension base="b:Base"><xsd:sequence>
+		<xsd:element name="y" type="xsd:string" />
+	</xsd:sequence></xsd:extension></xsd:complexContent></xsd:complexType>
+</xsd:schema>
+`
+	require.NoError(t, os.WriteFile(filepath.Join(src, "b.xsd"), []byte(b), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(src, "schema.xsd"), []byte(a), 0o600))
+	dir := t.TempDir()
+	t.Chdir(dir)
+	require.NoError(t, xsd2go.Convert(filepath.Join(src, "schema.xsd"), "example.com/probe", "gen", nil, nil, ""))
+
+	base, err := os.ReadFile(filepath.Join("gen", "b", "models.go"))
+	require.NoError(t, err)
+	// Package b declares the complex type XsdDate, so its generated date type is XsdDate2.
+	require.Contains(t, string(base), "D XsdDate2 ")
+	require.Contains(t, string(base), "type XsdDate2 string")
+
+	derived, err := os.ReadFile(filepath.Join("gen", "schema", "models.go"))
+	require.NoError(t, err)
+	// Package a does not declare XsdDate, so its generated date type keeps the default name.
+	require.Contains(t, string(derived), "D XsdDate ")
+	require.Contains(t, string(derived), "type XsdDate string")
 }

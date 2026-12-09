@@ -14,7 +14,7 @@ import (
 type Document struct {
 	XMLName xml.Name `xml:"Document"`
 
-	IssuedOn xsdDate `xml:"IssuedOn,attr,omitempty"`
+	IssuedOn XsdDate `xml:"IssuedOn,attr,omitempty"`
 
 	MsgId string `xml:"MsgId"`
 
@@ -22,26 +22,26 @@ type Document struct {
 
 	IntrBkSttlmDt ISODate `xml:"IntrBkSttlmDt"`
 
-	AccptncDtTm *xsdDateTime `xml:"AccptncDtTm"`
+	AccptncDtTm *XsdDateTime `xml:"AccptncDtTm"`
 
-	CutOffTm xsdTime `xml:"CutOffTm"`
+	CutOffTm XsdTime `xml:"CutOffTm"`
 
-	ReqdExctnDt xsdDate `xml:"ReqdExctnDt"`
+	ReqdExctnDt XsdDate `xml:"ReqdExctnDt"`
 }
 
 // XSD ComplexType declarations
 
 // XSD SimpleType declarations
 
-type ISODate = xsdDate
+type ISODate = XsdDate
 
-type ISODateTime = xsdDateTime
+type ISODateTime = XsdDateTime
 
-type ISOTime = xsdTime
+type ISOTime = XsdTime
 
 // XSD date and time types.
 //
-// xsdDate, xsdDateTime and xsdTime keep the text of an xs:date, xs:dateTime or xs:time value exactly as it was read,
+// XsdDate, XsdDateTime and XsdTime keep the text of an xs:date, xs:dateTime or xs:time value exactly as it was read,
 // including the fraction of a second and the time zone. The text is not changed when the value is read or written.
 //
 // MarshalText and UnmarshalText check the text against the XSD format. They return an error for a value that is empty,
@@ -50,35 +50,35 @@ type ISOTime = xsdTime
 //
 // The types do not use a time zone of their own. A value with no zone is a "local" value in XSD.
 // Time reads it as UTC, and TimeIn reads it in the location that you give.
-// The date part of the time.Time for an xsdTime is 0000-01-01.
+// The date part of the time.Time for an XsdTime is 0000-01-01.
 //
 // The XSD format for years is limited to four digits (0000 to 9999) here.
 
-// xsdDate is an xs:date value: YYYY-MM-DD with an optional time zone (Z or +hh:mm or -hh:mm).
-type xsdDate string
+// XsdDate is an xs:date value: YYYY-MM-DD with an optional time zone (Z or +hh:mm or -hh:mm).
+type XsdDate string
 
-// xsdDateTime is an xs:dateTime value: YYYY-MM-DDThh:mm:ss with an optional fraction of a second and an optional time zone.
+// XsdDateTime is an xs:dateTime value: YYYY-MM-DDThh:mm:ss with an optional fraction of a second and an optional time zone.
 // The time 24:00:00 is the end of the day and is read as 00:00:00 of the next day.
-type xsdDateTime string
+type XsdDateTime string
 
-// xsdTime is an xs:time value: hh:mm:ss with an optional fraction of a second and an optional time zone.
-type xsdTime string
+// XsdTime is an xs:time value: hh:mm:ss with an optional fraction of a second and an optional time zone.
+type XsdTime string
 
-// newXsdDate writes the date of t in the location of t, with no time zone.
-func newXsdDate(t time.Time) xsdDate { return xsdDate(t.Format("2006-01-02")) }
+// NewXsdDate writes the date of t in the location of t, with no time zone.
+func NewXsdDate(t time.Time) XsdDate { return XsdDate(t.Format("2006-01-02")) }
 
-// newXsdDateTime writes t with the UTC offset of its location. An offset of zero is written as Z.
+// NewXsdDateTime writes t with the UTC offset of its location. An offset of zero is written as Z.
 // The fraction of a second has no trailing zeros.
-func newXsdDateTime(t time.Time) xsdDateTime {
-	return xsdDateTime(t.Format("2006-01-02T15:04:05.999999999Z07:00"))
+func NewXsdDateTime(t time.Time) XsdDateTime {
+	return XsdDateTime(t.Format("2006-01-02T15:04:05.999999999Z07:00"))
 }
 
-// newXsdTime writes the time of day of t with the UTC offset of its location. An offset of zero is written as Z.
+// NewXsdTime writes the time of day of t with the UTC offset of its location. An offset of zero is written as Z.
 // The fraction of a second has no trailing zeros.
-func newXsdTime(t time.Time) xsdTime { return xsdTime(t.Format("15:04:05.999999999Z07:00")) }
+func NewXsdTime(t time.Time) XsdTime { return XsdTime(t.Format("15:04:05.999999999Z07:00")) }
 
 // MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:date.
-func (d xsdDate) MarshalText() ([]byte, error) {
+func (d XsdDate) MarshalText() ([]byte, error) {
 	if _, err := d.Time(); err != nil {
 		return nil, err
 	}
@@ -87,8 +87,8 @@ func (d xsdDate) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:date.
-func (d *xsdDate) UnmarshalText(text []byte) error {
-	v := xsdDate(strings.Trim(string(text), " \t\r\n"))
+func (d *XsdDate) UnmarshalText(text []byte) error {
+	v := XsdDate(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
@@ -97,15 +97,15 @@ func (d *xsdDate) UnmarshalText(text []byte) error {
 }
 
 // Time returns the date as a time.Time at 00:00:00. A value with no time zone is in UTC.
-func (d xsdDate) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+func (d XsdDate) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
 
 // TimeIn is like Time, but a value with no time zone is in loc.
-func (d xsdDate) TimeIn(loc *time.Location) (time.Time, error) {
+func (d XsdDate) TimeIn(loc *time.Location) (time.Time, error) {
 	return parseXsdTemporal("xs:date", xsdDateRE, string(d), loc)
 }
 
 // MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:dateTime.
-func (d xsdDateTime) MarshalText() ([]byte, error) {
+func (d XsdDateTime) MarshalText() ([]byte, error) {
 	if _, err := d.Time(); err != nil {
 		return nil, err
 	}
@@ -114,8 +114,8 @@ func (d xsdDateTime) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:dateTime.
-func (d *xsdDateTime) UnmarshalText(text []byte) error {
-	v := xsdDateTime(strings.Trim(string(text), " \t\r\n"))
+func (d *XsdDateTime) UnmarshalText(text []byte) error {
+	v := XsdDateTime(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
@@ -124,15 +124,15 @@ func (d *xsdDateTime) UnmarshalText(text []byte) error {
 }
 
 // Time returns the date and time as a time.Time. A value with no time zone is in UTC.
-func (d xsdDateTime) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+func (d XsdDateTime) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
 
 // TimeIn is like Time, but a value with no time zone is in loc.
-func (d xsdDateTime) TimeIn(loc *time.Location) (time.Time, error) {
+func (d XsdDateTime) TimeIn(loc *time.Location) (time.Time, error) {
 	return parseXsdTemporal("xs:dateTime", xsdDateTimeRE, string(d), loc)
 }
 
 // MarshalText implements encoding.TextMarshaler. It returns an error if the value is not a valid xs:time.
-func (d xsdTime) MarshalText() ([]byte, error) {
+func (d XsdTime) MarshalText() ([]byte, error) {
 	if _, err := d.Time(); err != nil {
 		return nil, err
 	}
@@ -141,8 +141,8 @@ func (d xsdTime) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler. It removes the XSD white space (space, tab, line feed and carriage return) around the value and
 // returns an error if the value is not a valid xs:time.
-func (d *xsdTime) UnmarshalText(text []byte) error {
-	v := xsdTime(strings.Trim(string(text), " \t\r\n"))
+func (d *XsdTime) UnmarshalText(text []byte) error {
+	v := XsdTime(strings.Trim(string(text), " \t\r\n"))
 	if _, err := v.Time(); err != nil {
 		return err
 	}
@@ -151,10 +151,10 @@ func (d *xsdTime) UnmarshalText(text []byte) error {
 }
 
 // Time returns the time of day as a time.Time on 0000-01-01. A value with no time zone is in UTC.
-func (d xsdTime) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
+func (d XsdTime) Time() (time.Time, error) { return d.TimeIn(time.UTC) }
 
 // TimeIn is like Time, but a value with no time zone is in loc.
-func (d xsdTime) TimeIn(loc *time.Location) (time.Time, error) {
+func (d XsdTime) TimeIn(loc *time.Location) (time.Time, error) {
 	return parseXsdTemporal("xs:time", xsdTimeRE, string(d), loc)
 }
 
