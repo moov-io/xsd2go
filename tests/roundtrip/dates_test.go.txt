@@ -164,18 +164,6 @@ func TestTime(t *testing.T) {
 		t.Errorf("wrong end of day: %v, %v", got, err)
 	}
 
-	// End of the day in a location that starts daylight saving time at midnight.
-	// 2018-11-04T24:00:00 is 2018-11-05T00:00:00.
-	saoPaulo, err := time.LoadLocation("America/Sao_Paulo")
-	if err != nil {
-		t.Skip("no time zone data: ", err)
-	}
-	endOfDay, err := XsdDateTime("2018-11-04T24:00:00").TimeIn(saoPaulo)
-	startOfNextDay, err2 := XsdDateTime("2018-11-05T00:00:00").TimeIn(saoPaulo)
-	if err != nil || err2 != nil || !endOfDay.Equal(startOfNextDay) {
-		t.Errorf("wrong end of day at a daylight saving time change: %v, %v, %v, %v", endOfDay, startOfNextDay, err, err2)
-	}
-
 	// Date and time of day
 	got, _ = XsdDate("2023-01-31").Time()
 	if !got.Equal(time.Date(2023, 1, 31, 0, 0, 0, 0, time.UTC)) {
@@ -220,5 +208,19 @@ func TestConstructors(t *testing.T) {
 		if _, err := v.MarshalText(); err != nil {
 			t.Errorf("%q: %v", v, err)
 		}
+	}
+}
+
+func TestEndOfDayAtDaylightSavingTimeChange(t *testing.T) {
+	// End of the day in a location that starts daylight saving time at midnight.
+	// 2018-11-04T24:00:00 is 2018-11-05T00:00:00.
+	saoPaulo, err := time.LoadLocation("America/Sao_Paulo")
+	if err != nil {
+		t.Skip("no time zone data: ", err)
+	}
+	endOfDay, err := XsdDateTime("2018-11-04T24:00:00").TimeIn(saoPaulo)
+	startOfNextDay, err2 := XsdDateTime("2018-11-05T00:00:00").TimeIn(saoPaulo)
+	if err != nil || err2 != nil || !endOfDay.Equal(startOfNextDay) {
+		t.Errorf("wrong end of day at a daylight saving time change: %v, %v, %v, %v", endOfDay, startOfNextDay, err, err2)
 	}
 }
