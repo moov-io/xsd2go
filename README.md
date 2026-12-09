@@ -25,7 +25,7 @@ The options are:
 |--------|---------|
 | `--xmlns-override='XMLNS=GOPKGNAME'` | Set the Go package name for one XML namespace. Repeat the option for more than one namespace. |
 | `--template-name=PATH` | Template to use instead of the built-in template. Repeat the option to use more than one template. |
-| `--output-file=NAME` | Name of the generated file. The default is `models.go`. |
+| `--output-file=NAME` | Name of the generated file for templates that do not set their own name (see custom templates below). The default is `models.go`. |
 
 ### Example with an ISO 20022 message
 

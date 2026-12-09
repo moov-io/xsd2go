@@ -29,6 +29,10 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
+    - name: Install make (Windows)
+      if: runner.os == 'Windows'
+      run: choco install -y make mingw
+
     - name: Install
       run: make install
 
