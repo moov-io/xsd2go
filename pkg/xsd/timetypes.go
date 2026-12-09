@@ -2,6 +2,7 @@ package xsd
 
 import (
 	"strconv"
+	"sync"
 )
 
 // timeTypeNames are the names of the generated date and time types and of the helper functions,
@@ -114,12 +115,24 @@ func (sch *Schema) renameTimeGoType(name string) string {
 // of a shared element or attribute is the schema of the derived type, not the schema of the package that
 // writes the field. The name of a generated date or time type must be the name of the package that writes it.
 // So the template sets this variable before it writes a package, and the name methods use it.
+// The mutex makes sure that two renders in the same process do not use the variable at the same time.
 var generatedPackage *Schema
 
-// SetGeneratedPackage tells the name methods which package the template writes now.
-// A nil value means that no template writes a package, and the methods use the schema of the element.
-func SetGeneratedPackage(sch *Schema) {
+// generatedPackageMu makes sure that only one render uses generatedPackage at a time.
+// GenerateTypes calls LockGeneratedPackage before it writes a package, and UnlockGeneratedPackage after it.
+var generatedPackageMu sync.Mutex
+
+// LockGeneratedPackage tells the name methods which package the template writes now.
+// It blocks until no other render uses the name methods.
+func LockGeneratedPackage(sch *Schema) {
+	generatedPackageMu.Lock()
 	generatedPackage = sch
+}
+
+// UnlockGeneratedPackage ends the render that called LockGeneratedPackage.
+func UnlockGeneratedPackage() {
+	generatedPackage = nil
+	generatedPackageMu.Unlock()
 }
 
 // packageForTimeTypeNames returns the schema whose names of the generated date and time types apply.

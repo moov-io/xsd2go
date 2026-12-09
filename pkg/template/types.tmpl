@@ -228,13 +228,20 @@ func {{ .TimeTypeNames.Parse }}(kind string, re *regexp.Regexp, value string, lo
 		clock, endOfDay = "00:00:00", true
 	}
 
+	// 24:00:00 is the start of the next day. Move the calendar date before the time is put in a location,
+	// because 00:00:00 of a day can not exist in a location that starts daylight saving time at midnight.
+	if endOfDay && hasDate {
+		d, err := time.Parse("2006-01-02", date)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("invalid %s value %q: %w", kind, value, err)
+		}
+		date = d.AddDate(0, 0, 1).Format("2006-01-02")
+	}
+
 	// Go reads a fraction of a second after the seconds, even when the layout does not have it.
 	t, err := time.ParseInLocation("2006-01-02T15:04:05", date+"T"+clock, loc)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("invalid %s value %q: %w", kind, value, err)
-	}
-	if endOfDay && hasDate {
-		t = t.AddDate(0, 0, 1)
 	}
 	return t, nil
 }
