@@ -27,6 +27,38 @@ import (
 
 {{end}}
 
+{{ $rootNamespace := .RootNamespace }}
+{{- if $rootNamespace }}
+{{- range .Elements }}
+  // MarshalXML writes the element in the target namespace of the schema, {{ printf "%q" $rootNamespace }}.
+  // The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+  // but an element that was built in code is always written in the namespace of the schema.
+  // The local elements below it use the namespace as the default namespace.
+  func (v {{ .GoName }}) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+    type plain {{ .GoName }}
+    {{- if ne .GoName .Name }}
+    if start.Name.Local == {{ printf "%q" .GoName }} {
+      // The encoder names a value that has no field name after its Go type.
+      start.Name.Local = {{ printf "%q" .Name }}
+    }
+    {{- end }}
+    // Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+    // xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+    start.Name.Space = ""
+    attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+    attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: {{ printf "%q" $rootNamespace }}}
+    for _, attr := range start.Attr {
+      if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+        continue
+      }
+      attrs = append(attrs, attr)
+    }
+    start.Attr = attrs
+    return e.EncodeElement(plain(v), start)
+  }
+
+{{ end }}
+{{- end }}
 
 // XSD ComplexType declarations
 {{range .ExportableComplexTypes }}

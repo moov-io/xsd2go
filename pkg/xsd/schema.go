@@ -16,6 +16,7 @@ type Schema struct {
 	XMLName               xml.Name           `xml:"http://www.w3.org/2001/XMLSchema schema"`
 	Xmlns                 Xmlns              `xml:"-"`
 	TargetNamespace       string             `xml:"targetNamespace,attr"`
+	ElementFormDefault    string             `xml:"elementFormDefault,attr"`
 	Includes              []Include          `xml:"include"`
 	Imports               []Import           `xml:"import"`
 	Elements              []Element          `xml:"element"`
@@ -161,6 +162,28 @@ func (sch *Schema) Empty() bool {
 
 func (sch *Schema) encodingXmlImportNeeded() bool {
 	return len(sch.Elements) != 0 || len(sch.ComplexTypes) != 0
+}
+
+// RootNamespace returns the namespace that the generated code writes on a top-level element.
+//
+// A top-level element is always in the target namespace of the schema. The generated struct has no namespace
+// in its XMLName tag, so that decoding accepts an element in any namespace. Without a namespace on the root,
+// an element that was built in code is written with no xmlns, and a validator rejects it.
+//
+// The root element carries the namespace, and the local elements below it use the same namespace as the default
+// namespace. This is correct only when the schema qualifies its local elements (elementFormDefault="qualified").
+// For another schema, RootNamespace returns "", and the template writes no MarshalXML method.
+func (sch *Schema) RootNamespace() string {
+	if sch.TargetNamespace == "" || sch.ElementFormDefault != "qualified" {
+		return ""
+	}
+	return sch.TargetNamespace
+}
+
+// UnqualifiedLocalElements reports if the schema has a target namespace and top-level elements, but does not
+// qualify its local elements. The generated code cannot write the namespace of such a schema correctly.
+func (sch *Schema) UnqualifiedLocalElements() bool {
+	return sch.TargetNamespace != "" && sch.ElementFormDefault != "qualified" && len(sch.Elements) > 0
 }
 
 // UsesTimeTypes reports if the generated code uses the XsdDate, XsdDateTime or XsdTime types.

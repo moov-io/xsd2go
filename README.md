@@ -76,6 +76,17 @@ You can set `--template-name` more than once. The tool runs each template and wr
 
 Each template needs its own output file name. If two templates have the same output file name, the second one overwrites the first. Give extra templates a `.tgo` or `.go.tmpl` name to prevent this.
 
+### Namespace on the root element
+
+When a schema sets `elementFormDefault="qualified"` and has a `targetNamespace`, the built-in template writes a `MarshalXML` method for each top-level element. The method writes `xmlns="TARGET-NAMESPACE"` on the element. The local elements below it use this namespace as the default namespace, as the schema requires. Before this change, an element that was built in code was written with no namespace, and an XSD validator did not accept the output.
+
+* Reading is not strict. The `XMLName` tag of the struct has no namespace, so the decoder accepts an element with no namespace, with the namespace of the schema, or with another namespace.
+* Writing is strict. The root element always has the namespace of the schema. An `xmlns` attribute that the caller sets on the start element is replaced.
+* A custom template does not get the method, unless the template has the same code. Use `.RootNamespace` in a template. It returns the namespace to write, or an empty string when the schema does not qualify its local elements.
+* If a schema has a `targetNamespace` and top-level elements, but does not set `elementFormDefault="qualified"`, the tool prints a warning and does not write the method. The encoder of Go cannot write `xmlns=""` on the local elements in this case.
+* A top-level element that is also the type of a field of another struct repeats the same `xmlns` on that field. This is valid XML and the meaning does not change.
+* If you add your own `MarshalXML` method for a top-level element, for example in a script that runs after the tool, remove it or the generated code does not compile (duplicate method).
+
 ### Date and time types
 
 The built-in template maps `xs:date`, `xs:dateTime` and `xs:time` to the types `XsdDate`, `XsdDateTime` and `XsdTime`. The template writes these types in each generated package that uses them. A simple type that restricts one of them is an alias, for example `type ISODate = XsdDate`.
@@ -104,3 +115,10 @@ Before this change, the generated code used `time.Time` and did not import `time
 #### Known limits
 
 * The helper code for the date and time types imports the packages `fmt`, `regexp`, `strings` and `time`. If a foreign schema has one of these package names, and a generated field uses that package, the generated file imports two packages with the same name, and the code does not compile. Use `--xmlns-override` to give the foreign schema another package name.
+
+### Known limits of the namespace on the root element
+
+* Only the root element gets the namespace. A local element of a type that is declared in a schema with another target namespace is written in the namespace of the root, and not in the namespace of the other schema. An element that refers (`ref`) to a top-level element of another schema has the same limit.
+* The tool reads `elementFormDefault` of the main schema only. It does not read the `form` attribute of a local element, and it does not read a different `elementFormDefault` in an included file.
+* A value that was read from XML in another namespace keeps that namespace on its nested elements (the `XMLName` field of each nested struct), and the encoder writes it again. Only the root element is changed.
+

@@ -250,6 +250,510 @@ type RSAKeyValue struct {
 	Exponent CryptoBinary `xml:"Exponent"`
 }
 
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Signature) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Signature
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SignatureValue) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SignatureValue
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SignedInfo) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SignedInfo
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v CanonicalizationMethod) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain CanonicalizationMethod
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SignatureMethod) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SignatureMethod
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Reference) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Reference
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Transforms) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Transforms
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Transform) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Transform
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v DigestMethod) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain DigestMethod
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v DigestValue) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain DigestValue
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v KeyInfo) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain KeyInfo
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v KeyName) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain KeyName
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v MgmtData) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain MgmtData
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v KeyValue) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain KeyValue
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v RetrievalMethod) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain RetrievalMethod
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v X509Data) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain X509Data
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v PGPData) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain PGPData
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SPKIData) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SPKIData
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Object) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Object
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v Manifest) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain Manifest
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SignatureProperties) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SignatureProperties
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v SignatureProperty) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain SignatureProperty
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v DSAKeyValue) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain DSAKeyValue
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
+// MarshalXML writes the element in the target namespace of the schema, "http://www.w3.org/2000/09/xmldsig#".
+// The namespace is not part of the XMLName tag, so decoding accepts an element in any namespace,
+// but an element that was built in code is always written in the namespace of the schema.
+// The local elements below it use the namespace as the default namespace.
+func (v RSAKeyValue) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	type plain RSAKeyValue
+	// Write the namespace as the xmlns attribute, and not as the namespace of the name. The encoder writes
+	// xmlns="" on each child element when the name of the parent has a namespace and the child has none.
+	start.Name.Space = ""
+	attrs := make([]xml.Attr, 1, len(start.Attr)+1)
+	attrs[0] = xml.Attr{Name: xml.Name{Local: "xmlns"}, Value: "http://www.w3.org/2000/09/xmldsig#"}
+	for _, attr := range start.Attr {
+		if attr.Name.Space == "" && attr.Name.Local == "xmlns" {
+			continue
+		}
+		attrs = append(attrs, attr)
+	}
+	start.Attr = attrs
+	return e.EncodeElement(plain(v), start)
+}
+
 // XSD ComplexType declarations
 
 type SignatureType struct {
