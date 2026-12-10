@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A schema with two top-level elements. The tests write values that are built in code and validate them. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:example:doc" targetNamespace="urn:example:doc" elementFormDefault="qualified">
+  <xs:element name="Document" type="DocumentType"/>
+  <xs:element name="my-note" type="NoteType"/>
+  <xs:element name="Extra" type="NoteType"/>
+  <xs:element name="Amount" type="xs:decimal"/>
+  <xs:complexType name="DocumentType">
+    <xs:sequence>
+      <xs:element name="Hdr" type="Header"/>
+      <xs:element name="Item" type="Item" maxOccurs="unbounded"/>
+      <xs:element name="Note" type="xs:string" minOccurs="0"/>
+      <xs:element ref="Extra" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="NoteType">
+    <xs:sequence>
+      <xs:element name="Title" type="xs:string"/>
+      <xs:element name="Body" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="Header">
+    <xs:sequence>
+      <xs:element name="Id" type="xs:string"/>
+      <xs:element name="CreDt" type="xs:dateTime"/>
+    </xs:sequence>
+    <xs:attribute name="Ccy" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="Item">
+    <xs:sequence>
+      <xs:element name="Amt" type="xs:decimal"/>
+      <xs:element name="Dt" type="xs:date" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

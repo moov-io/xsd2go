@@ -61,8 +61,13 @@ func TestDocumentRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatalf("marshal: %v", err)
 		}
-		if string(out) != in {
-			t.Fatalf("round trip changed the document\n got: %s\nwant: %s", out, in)
+		// The input has no namespace. The output has the namespace of the schema on the root element.
+		want := strings.Replace(in, "<Document", `<Document xmlns="urn:example:xsd2go:dates.001"`, 1)
+		if want == in {
+			t.Fatalf("the input has no root element: %s", in)
+		}
+		if string(out) != want {
+			t.Fatalf("round trip changed the document\n got: %s\nwant: %s", out, want)
 		}
 	}
 }

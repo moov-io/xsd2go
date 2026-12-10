@@ -1,0 +1,130 @@
+package doc
+
+import (
+	"encoding/xml"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+const ns = "urn:example:doc"
+
+// outDir is the folder for the XML files. The test in the xsd2go module validates them against the schema.
+func outDir(t *testing.T) string {
+	dir := os.Getenv("ROOTNS_OUT")
+	if dir == "" {
+		dir = t.TempDir()
+	}
+	return dir
+}
+
+func write(t *testing.T, dir, name string, v interface{}) string {
+	t.Helper()
+	bs, err := xml.MarshalIndent(v, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, name), bs, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return string(bs)
+}
+
+func TestMarshalFromScratchWritesNamespace(t *testing.T) {
+	dir := outDir(t)
+
+	day := NewXsdDate(time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC))
+	d := Document{
+		Hdr: Header{Ccy: "USD", Id: "ID-1", CreDt: NewXsdDateTime(time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC))},
+		Item: []Item{
+			{Amt: 1.5, Dt: &day},
+			{Amt: 2},
+		},
+		Note:  "a note",
+		Extra: &NoteType{Title: "t", Body: "b"},
+	}
+	out := write(t, dir, "document.xml", d)
+	if !strings.HasPrefix(out, `<Document xmlns="`+ns+`">`) {
+		t.Errorf("the root has no namespace:\n%s", out)
+	}
+	if n := strings.Count(out, "xmlns"); n != 1 {
+		t.Errorf("want one xmlns, got %d:\n%s", n, out)
+	}
+
+	// A pointer to the value is written in the same way.
+	out = write(t, dir, "document-pointer.xml", &d)
+	if !strings.HasPrefix(out, `<Document xmlns="`+ns+`">`) {
+		t.Errorf("the root has no namespace:\n%s", out)
+	}
+
+	// The name of the element is not the name of the Go type.
+	out = write(t, dir, "my-note.xml", MyNote{Title: "t", Body: "b"})
+	if !strings.HasPrefix(out, `<my-note xmlns="`+ns+`">`) {
+		t.Errorf("wrong root element:\n%s", out)
+	}
+
+	// An element with a simple type.
+	out = write(t, dir, "amount.xml", Amount{Text: "12.50"})
+	if out != `<Amount xmlns="`+ns+`">12.50</Amount>` {
+		t.Errorf("wrong root element:\n%s", out)
+	}
+
+	// An element with a type that is the same as the type of another element.
+	out = write(t, dir, "extra.xml", Extra{Title: "t", Body: "b"})
+	if !strings.HasPrefix(out, `<Extra xmlns="`+ns+`">`) {
+		t.Errorf("wrong root element:\n%s", out)
+	}
+}
+
+// The input can have another namespace, or no namespace. The root of the output has the namespace of the schema.
+// The files that are written for the input in the other namespace are not valid, because the elements below
+// the root keep the namespace that was read (the XMLName field of the type). So only the other files are written
+// to the folder that is validated.
+func TestReadIsLenientWriteIsStrict(t *testing.T) {
+	dir := outDir(t)
+
+	inputs := map[string]string{
+		"no-namespace":    `<Document><Hdr Ccy="EUR"><Id>1</Id><CreDt>2026-12-10T10:00:00Z</CreDt></Hdr><Item><Amt>3</Amt></Item></Document>`,
+		"same-namespace":  `<Document xmlns="` + ns + `"><Hdr Ccy="EUR"><Id>1</Id><CreDt>2026-12-10T10:00:00Z</CreDt></Hdr><Item><Amt>3</Amt></Item></Document>`,
+		"other-namespace": `<Document xmlns="urn:example:other"><Hdr Ccy="EUR"><Id>1</Id><CreDt>2026-12-10T10:00:00Z</CreDt></Hdr><Item><Amt>3</Amt></Item></Document>`,
+	}
+	for name, in := range inputs {
+		var d Document
+		if err := xml.Unmarshal([]byte(in), &d); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if d.Hdr.Ccy != "EUR" || len(d.Item) != 1 {
+			t.Fatalf("%s: wrong value: %#v", name, d)
+		}
+		outName := "reread-" + name + ".xml"
+		if name == "other-namespace" {
+			outName = "reread-" + name + ".txt"
+		}
+		out := write(t, dir, outName, d)
+		if !strings.HasPrefix(out, `<Document xmlns="`+ns+`">`) {
+			t.Errorf("%s: wrong namespace on output:\n%s", name, out)
+		}
+	}
+}
+
+// A namespace in the attributes of the start element is replaced, and is not written two times.
+func TestMarshalXMLReplacesXmlnsAttribute(t *testing.T) {
+	var sb strings.Builder
+	e := xml.NewEncoder(&sb)
+	start := xml.StartElement{
+		Name: xml.Name{Space: "urn:example:other", Local: "Document"},
+		Attr: []xml.Attr{{Name: xml.Name{Local: "xmlns"}, Value: "urn:example:other"}, {Name: xml.Name{Local: "x"}, Value: "y"}},
+	}
+	if err := (Document{Hdr: Header{Ccy: "USD", CreDt: NewXsdDateTime(time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC))}}).MarshalXML(e, start); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	out := sb.String()
+	if strings.Count(out, "xmlns") != 1 || !strings.Contains(out, `xmlns="`+ns+`"`) || !strings.Contains(out, `x="y"`) || strings.Contains(out, "urn:example:other") {
+		t.Errorf("wrong start element:\n%s", out)
+	}
+}

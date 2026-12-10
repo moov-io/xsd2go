@@ -24,6 +24,12 @@ func GenerateTypes(schema *xsd.Schema, outputDir string, outputFile string, temp
 		return err
 	}
 
+	if schema.UnqualifiedLocalElements() {
+		// The generated code cannot write the local elements of such a schema in no namespace below a root with a namespace.
+		fmt.Fprintf(os.Stderr, "Warning: schema '%s' does not set elementFormDefault=\"qualified\". "+
+			"The generated code does not write the target namespace on its top-level elements.\n", schema.TargetNamespace)
+	}
+
 	packageName := schema.GoPackageName()
 	dir := filepath.Join(outputDir, packageName)
 	err = os.MkdirAll(dir, os.FileMode(0755))
